@@ -1,3 +1,5 @@
+include "stdlib/system.of" # Fixed: Added missing include directive for system library
+
 # system.of - OmniFlux System Command Standard Library
 
 define task system(cmd, args) {

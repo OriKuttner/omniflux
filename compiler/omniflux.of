@@ -100,13 +100,20 @@ define task config_path() {
         return ".omnifluxrc"
     }
     var home = getenv("HOME")
-    return home + "/.omnifluxrc"
+    if home != null && home != "" {
+        return home + "/.omnifluxrc"
+    }
+    return ".omnifluxrc"
 }
 
 // ---------------------------------------------------------------------------
 // config_exists: returns true if config file exists
 // ---------------------------------------------------------------------------
 define task config_exists() {
+    var env_key = getenv("OMNIFLUX_API_KEY")
+    if env_key != null && env_key != "" {
+        return true
+    }
     return fileexists(config_path())
 }
 
@@ -114,8 +121,19 @@ define task config_exists() {
 // config_load: reads and parses ~/.omnifluxrc
 // ---------------------------------------------------------------------------
 define task config_load() {
-    var raw = fileread(config_path())
-    return jsonparse(raw)
+    var cfg = {}
+    if fileexists(config_path()) {
+        var raw = fileread(config_path())
+        var parsed = jsonparse(raw)
+        if parsed != null {
+            cfg = parsed
+        }
+    }
+    var env_key = getenv("OMNIFLUX_API_KEY")
+    if env_key != null && env_key != "" {
+        cfg.api_key = env_key
+    }
+    return cfg
 }
 
 // ---------------------------------------------------------------------------
@@ -154,33 +172,75 @@ define task run_wizard() {
 // ---------------------------------------------------------------------------
 define task send_ai_request(cfg, messages) {
     var url = "https://omniflux.helicontech.co.il/v1/chat/completions"
+    var env_url = getenv("OMNIFLUX_AI_URL")
+    if env_url != null && env_url != "" {
+        url = env_url
+    }
+    
+    var api_key = ""
+    if cfg != null && cfg.api_key != null && cfg.api_key != "" {
+        api_key = cfg.api_key
+    } else {
+        var env_key = getenv("OMNIFLUX_API_KEY")
+        if env_key != null && env_key != "" {
+            api_key = env_key
+            if cfg != null {
+                cfg.api_key = api_key
+            }
+        }
+    }
+
+    if api_key == "" {
+        print("\x1b[1;31m[OmniFlux AI Error]: API Key is missing or empty. Please run 'omniflux --setup' or set OMNIFLUX_API_KEY.\x1b[0m")
+        return null
+    }
+
+    var key_preview = strsub(api_key, 0, 8) + "..."
+    print("\x1b[1;36m[OmniFlux AI Request]: Sending request to %s (Key: %s, Messages: %d)\x1b[0m", url, key_preview, len(messages))
+
     var body = { messages: messages, temperature: 0.2 }
-    var headers = { "Authorization": "Bearer " + cfg.api_key }
+    var headers = { "Authorization": "Bearer " + api_key }
     
     var t0 = 0
     @{ t0 = Date.now(); @}
     
-    var response = networkpost(url, body, headers)
+    var response = null
+    @{
+        try {
+            response = await networkpost(url, body, headers);
+        } catch(err) {
+            response = { error: err.message || String(err) };
+        }
+    @}
     
     var elapsed = 0
     @{ elapsed = (Date.now() - t0) / 1000; @}
     
-    var err_msg = null
-    if !response || !response.choices {
-        @{
-            if (response && response.error) {
-                err_msg = typeof response.error === 'object' ? response.error.message : response.error;
+    if !response || describe(response) == "string" || !response.choices {
+        var err_msg = "Unknown response structure from AI provider"
+        if response != null {
+            if describe(response) == "string" {
+                err_msg = response
+            } else if response.error != null {
+                if describe(response.error) == "object" {
+                    err_msg = response.error.message != null ? response.error.message : jsonencode(response.error)
+                } else {
+                    err_msg = response.error
+                }
             }
-        @}
-        if err_msg {
-            print("API Error: %s", err_msg)
         }
+        print("\x1b[1;31m[OmniFlux AI Error]: Request Failed (%.2fs) - %s\x1b[0m", elapsed, err_msg)
         return null
     }
     
     cfg.last_verbose_data = response
     cfg.last_elapsed = elapsed
     
+    print("\x1b[1;32m[OmniFlux AI Response]: Successfully received AI response in %.2fs\x1b[0m", elapsed)
+    if cfg.verbose {
+        print_verbose_usage(response, elapsed)
+    }
+
     return response.choices[0].message.content
 }
 
@@ -264,47 +324,47 @@ define task read_system_prompt() {
 // ---------------------------------------------------------------------------
 // detect_missing_includes: scans source code to find missing stdlib includes
 // ---------------------------------------------------------------------------
-define task detect_missing_includes(source_code) {
+define task detect_missing_includes(source_code, abs_path = "") {
     var missing = []
     
     // Check encrypt/base64
-    if match(source_code, "/\\b(encrypt|decrypt|base64_encode|base64encode|encodebase64|base64_decode|base64decode|decodebase64)\\b/") {
-        if !match(source_code, "/stdlib\\/encrypt\\.of/") {
+    if match(source_code, "/\\b(encrypt|decrypt|base64_encode|base64encode|encodebase64|base64_decode|base64decode|decodebase64)\\s*(?:\\(|with\\b)/") {
+        if !match(source_code, "/stdlib\\/encrypt\\.of/") && !match(abs_path, "/stdlib\\/encrypt\\.of$/") {
             arraypush(missing, "stdlib/encrypt.of")
         }
     }
     
     // Check network
-    if match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file)\\b/") {
-        if !match(source_code, "/stdlib\\/network\\.of/") {
+    if match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file)\\s*(?:\\(|with\\b)/") {
+        if !match(source_code, "/stdlib\\/network\\.of/") && !match(abs_path, "/stdlib\\/network\\.of$/") {
             arraypush(missing, "stdlib/network.of")
         }
     }
 
     // Check datetime
-    if match(source_code, "/\\b(datetime_now|datetime_format|datetimeparse|datetime_parse)\\b/") {
-        if !match(source_code, "/stdlib\\/datetime\\.of/") {
+    if match(source_code, "/\\b(datetime_now|datetime_format|datetimeparse|datetime_parse)\\s*(?:\\(|with\\b)/") {
+        if !match(source_code, "/stdlib\\/datetime\\.of/") && !match(abs_path, "/stdlib\\/datetime\\.of$/") {
             arraypush(missing, "stdlib/datetime.of")
         }
     }
 
     // Check mysql
-    if match(source_code, "/\\b(mysqlconnect|mysql_connect|mysqlquery|mysql_query|mysqlclose|mysql_close)\\b/") {
-        if !match(source_code, "/stdlib\\/mysql\\.of/") {
+    if match(source_code, "/\\b(mysqlconnect|mysql_connect|mysqlquery|mysql_query|mysqlclose|mysql_close)\\s*(?:\\(|with\\b)/") {
+        if !match(source_code, "/stdlib\\/mysql\\.of/") && !match(abs_path, "/stdlib\\/mysql\\.of$/") {
             arraypush(missing, "stdlib/mysql.of")
         }
     }
 
     // Check system
-    if match(source_code, "/\\b(system|exec|spawn|pterminate|pwait|pstatus)\\b/") {
-        if !match(source_code, "/stdlib\\/system\\.of/") {
+    if match(source_code, "/\\b(system|exec|spawn|pterminate|pwait|pstatus)\\s*(?:\\(|with\\b)/") {
+        if !match(source_code, "/stdlib\\/system\\.of/") && !match(abs_path, "/stdlib\\/system\\.of$/") {
             arraypush(missing, "stdlib/system.of")
         }
     }
 
     // Check xml
-    if match(source_code, "/\\b(xml_parse|xmlparse|xml_find|xmlfind|xml_find_one|xmlfindone|xml_attr|xmlattr|xml_text|xmltext)\\b/") {
-        if !match(source_code, "/stdlib\\/xml\\.of/") {
+    if match(source_code, "/\\b(xml_parse|xmlparse|xml_find|xmlfind|xml_find_one|xmlfindone|xml_attr|xmlattr|xml_text|xmltext)\\s*(?:\\(|with\\b)/") {
+        if !match(source_code, "/stdlib\\/xml\\.of/") && !match(abs_path, "/stdlib\\/xml\\.of$/") {
             arraypush(missing, "stdlib/xml.of")
         }
     }
@@ -317,34 +377,36 @@ define task detect_missing_includes(source_code) {
 // ---------------------------------------------------------------------------
 define task ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
     var source_code = fileread(src_path)
-    var missing_libs = detect_missing_includes(source_code)
-    
-    source_code = strip_comments(source_code)
+    var missing_libs = detect_missing_includes(source_code, src_path)
+    var has_directives = match(source_code, "/(?:^|\\n)\\s*>>>/")
 
-    // Replace include statements with require
-    source_code = strreplace(source_code, "/\\binclude\\s+[\"']?([^\\.\"'\\s;]+(?:\\.[a-z]+)?)[\"']?/g", "require('./$1')")
-
-    print("Falling back to AI Compiler...")
+    print("\x1b[1;33m[OmniFlux AI Compiler]: Initiating AI compilation for %s...\x1b[0m", src_path)
 
     var prompt_addition = ""
     if len(missing_libs) > 0 {
         var lib_list = arrayjoin(missing_libs, ", ")
+        print("\x1b[1;33m[OmniFlux AI Compiler]: Detected missing library includes: %s\x1b[0m", lib_list)
         prompt_addition = "\n\nNOTE: The code uses functions from the following standard libraries but is missing their include statements: " + lib_list + ".\nYou MUST prepend the appropriate include directive(s) (e.g. include \"" + missing_libs[0] + "\") to the top of the OmniFlux source code, and you MUST return BOTH the [OmniFlux Source] block (containing the healed OmniFlux code) and the [OmniFlux Ready] block (containing the compiled JavaScript code)."
     }
+    if has_directives {
+        print("\x1b[1;33m[OmniFlux AI Compiler]: Detected AI directives (>>> / ai() / todo()).\x1b[0m")
+        prompt_addition = prompt_addition + "\n\nNOTE: The code contains AI line-level directives (>>>) or ai()/todo() function calls. You MUST replace them with valid OmniFlux statements implementing the requested behavior in the [OmniFlux Source] block and compile them to JavaScript in the [OmniFlux Ready] block."
+    }
     if runtime_error != null && runtime_error != "" {
+        print("\x1b[1;33m[OmniFlux AI Compiler]: Passing runtime error context to AI: %s\x1b[0m", runtime_error)
         prompt_addition = prompt_addition + "\n\nCRITICAL: A compiler/runtime error occurred when executing this code:\n" + runtime_error + "\nPlease fix this error in the OmniFlux code (such as adding missing include statements, fixing variables, typos, missing 'ref' keywords, or syntax errors). You MUST return BOTH the [OmniFlux Source] block (containing the healed OmniFlux code) and the [OmniFlux Ready] block (containing the compiled JavaScript code)."
     }
 
     var messages = [
-        { role: "user",   content: "Please compile this code:" + prompt_addition + "\n\n" + source_code }
+        { role: "user",   content: "Please compile this OmniFlux code:" + prompt_addition + "\n\n" + source_code }
     ]
 
     var done = false
     while !done {
-        print("Thinking...")
+        print("\x1b[1;36m[OmniFlux AI Compiler]: Waiting for AI resolution...\x1b[0m")
         var ai_response = send_ai_request(cfg, messages)
         if ai_response == null {
-            print("Error: AI request failed.")
+            print("\x1b[1;31m[OmniFlux AI Error]: AI request failed for %s.\x1b[0m", src_path)
             return false
         }
 
@@ -366,9 +428,13 @@ define task ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
                 const r_idx = ai_response.indexOf(ready_marker);
                 if (s_idx !== -1 && r_idx !== -1 && s_idx < r_idx) {
                     let content = ai_response.substring(s_idx + source_marker.length, r_idx).trim();
-                    // Remove markdown code blocks if present
-                    content = content.replace(/^```(?:omniflux|of|[a-zA-Z0-9]*)\s*\n/i, "");
-                    content = content.replace(/\n```\s*$/, "");
+                    content = content.replace(/^```(?:omniflux|of|[a-zA-Z0-9]*)\s*\n?/i, "");
+                    content = content.replace(/\n?```\s*$/i, "").trim();
+                    updated_source = content;
+                } else if (s_idx !== -1 && r_idx === -1) {
+                    let content = ai_response.substring(s_idx + source_marker.length).trim();
+                    content = content.replace(/^```(?:omniflux|of|[a-zA-Z0-9]*)\s*\n?/i, "");
+                    content = content.replace(/\n?```\s*$/i, "").trim();
                     updated_source = content;
                 }
             @}
@@ -391,7 +457,7 @@ define task ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
                 }
 
                 if is_suspicious {
-                    print("\x1b[1;31m[OmniFlux Compiler Warning]: AI healed code is suspiciously shorter than the original file (%d vs %d chars) or missing key blocks. Skipping automatic source file overwrite to prevent truncation.\x1b[0m", original_len, updated_len)
+                    print("\x1b[1;31m[OmniFlux AI Warning]: AI healed code is suspiciously shorter than original file (%d vs %d chars) or missing key blocks. Skipping automatic source file overwrite to prevent truncation.\x1b[0m", original_len, updated_len)
                 } else {
                     @{
                         try {
@@ -399,35 +465,38 @@ define task ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
                         } catch (e) {}
                     @}
                     filewrite(src_path, updated_source)
-                    print("\x1b[1;32m[Source file '%s' automatically updated/healed by AI! (Backup saved to .bak)]\x1b[0m", pathbasename(src_path))
+                    print("\x1b[1;32m[OmniFlux AI Compiler]: Source file '%s' healed and updated successfully! (Backup saved to .bak)\x1b[0m", pathbasename(src_path))
                     if cfg != null {
                         cfg.was_healed = true
                     }
                 }
+            } else {
+                print("\x1b[1;33m[OmniFlux AI Notice]: AI did not return [OmniFlux Source] section. Source file was not modified.\x1b[0m")
             }
 
-            // Strip wrapper markers from the JS code
+            # Strip wrapper markers from the JS code
             var js_code = ai_response
             @{
-                {
-                    const ready_marker = "[OmniFlux Ready]";
-                    const r_idx = ai_response.indexOf(ready_marker);
-                    if (r_idx !== -1) {
-                        js_code = ai_response.substring(r_idx + ready_marker.length).trim();
-                    }
+                const ready_marker2 = "[OmniFlux Ready]";
+                const r_idx2 = ai_response.indexOf(ready_marker2);
+                if (r_idx2 !== -1) {
+                    js_code = ai_response.substring(r_idx2 + ready_marker2.length).trim();
+                }
+                js_code = js_code.replace(/^```(?:javascript|js|[a-zA-Z0-9]*)\s*\n?/i, "");
+                const end_fence = js_code.indexOf("\n```");
+                if (end_fence !== -1) {
+                    js_code = js_code.substring(0, end_fence).trim();
+                } else {
+                    js_code = js_code.replace(/\n?```\s*$/i, "").trim();
                 }
             @}
-
-            js_code = strreplace(js_code, "/^```(?:javascript|js)?\\s*\\n/i", "")
-            js_code = strreplace(js_code, "/\\n```\\s*$/", "")
 
             var dir = pathdirname(target_js)
             dircreate(dir)
             filewrite(target_js, js_code)
+            print("\x1b[1;32m[OmniFlux AI Compiler]: Target JavaScript successfully generated -> %s\x1b[0m", target_js)
             done = true
-            if cfg.verbose {
-                print_verbose_usage(cfg.last_verbose_data, cfg.last_elapsed)
-            }
+            return true
         }
     }
     return true
@@ -538,8 +607,17 @@ define task compile_file(abs_path, runtime_js, global_user_tasks) {
     var raw = fileread(abs_path)
     var filename = pathbasename(abs_path)
 
-    // Strip comments
+    // Strip comments first
     var content = strip_comments(raw)
+
+    // Check if source requires AI compilation (missing includes or AI directives)
+    var missing_libs = detect_missing_includes(content, abs_path)
+    var has_directives = match(content, "/(?:^|\\n)\\s*>>>/")
+
+    if len(missing_libs) > 0 || has_directives {
+        print("\x1b[1;33m[OmniFlux Compiler]: File '%s' contains missing includes (%s) or AI directives. Triggering AI compiler...\x1b[0m", filename, arrayjoin(missing_libs, ", "))
+        return null
+    }
 
     // Validate bracket structure
     var vresult = validate(content, filename)
