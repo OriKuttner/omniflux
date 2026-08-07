@@ -1,0 +1,21 @@
+include "regressiontest/test_included_routes_inc.of"
+include "stdlib/network.of"
+
+listen on port 19992
+
+GET "/main-route" (req, res) {
+    respond text "Main OK"
+}
+
+on shutdown {
+    print("Server shutting down...");
+}
+
+on start {
+    wait 1 second
+    var res1 = networkget("http://localhost:19992/sub-route")
+    var res2 = networkpost("http://localhost:19992/sub-post", "data=1")
+    print("Sub GET: %s", res1)
+    print("Sub POST: %s", res2)
+    process.emit("SIGINT")
+}

@@ -49,6 +49,25 @@ define task replace_globals(line) {
     return strreplace(line, "/\\$([a-zA-Z_]\\w*)/g", "global.vars.$1")
 }
 
+define task emit_app_init(out) {
+    arraypush(out, "if (!global.app) {")
+    arraypush(out, "    const express = require('express');")
+    arraypush(out, "    global.app = express();")
+    arraypush(out, "    global.app.use(express.json());")
+    arraypush(out, "    global.app.use(express.urlencoded({ extended: true }));")
+    arraypush(out, "    global.app.use(async (req, res, next) => {")
+    arraypush(out, "        try {")
+    arraypush(out, "            const hooks = global.__on_request_hooks || [];")
+    arraypush(out, "            for (const hook of hooks) {")
+    arraypush(out, "                if (!res.headersSent) { await hook(req, res); }")
+    arraypush(out, "            }")
+    arraypush(out, "            if (!res.headersSent) { next(); }")
+    arraypush(out, "        } catch (e) { next(e); }")
+    arraypush(out, "    });")
+    arraypush(out, "}")
+    arraypush(out, "var app = global.app;")
+}
+
 // ---------------------------------------------------------------------------
 // Helper: insert await before all async task calls on a line
 // ---------------------------------------------------------------------------
@@ -425,19 +444,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     var listen_m = match(line, "/^listen\\s+on\\s+port\\s+(.*)/i")
     if listen_m {
         state.server_port = strtrim(listen_m[0])
-        arraypush(out, "const express = require('express');")
-        arraypush(out, "const app = express();")
-        arraypush(out, "app.use(express.json());")
-        arraypush(out, "app.use(express.urlencoded({ extended: true }));")
-        arraypush(out, "app.use(async (req, res, next) => {")
-        arraypush(out, "    try {")
-        arraypush(out, "        const hooks = global.__on_request_hooks || [];")
-        arraypush(out, "        for (const hook of hooks) {")
-        arraypush(out, "            if (!res.headersSent) { await hook(req, res); }")
-        arraypush(out, "        }")
-        arraypush(out, "        if (!res.headersSent) { next(); }")
-        arraypush(out, "    } catch (e) { next(e); }")
-        arraypush(out, "});")
+        emit_app_init(out)
         return out
     }
 
@@ -455,6 +462,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         var route_path = route_m[1]
         var route_params = route_m[2]
         arraypush(state.block_stack, "route")
+        emit_app_init(out)
         arraypush(out, "app." + route_method + "(\"" + route_path + "\", async (" + route_params + ") => { try {")
         return out
     }
@@ -469,12 +477,13 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     } else {
         var serve_raw_m = match(route_line, "/^serve\\s+[\"']?([^\"'\\s;]+)[\"']?/i")
         if serve_raw_m {
-            dir_name = strreplace(serve_raw_m[0], "/^[\"']+|[\"']+/g", "")
+            dir_name = strreplace(serve_raw_m[0], "/^[\"']+|[\"']+|;$/g", "")
         }
     }
 
     if dir_name != "" {
         var mount_path = "/" + strreplace(dir_name, "/^\\//", "")
+        emit_app_init(out)
         arraypush(out, "app.use(\"" + mount_path + "\", express.static(require('path').resolve(\"" + dir_name + "\")));")
         arraypush(out, "app.use(express.static(require('path').resolve(\"" + dir_name + "\")));")
         return out
@@ -852,7 +861,7 @@ define task transpile(content, filename, user_tasks, runtime_js) {
     // Start server if needed
     if state.server_port != "" {
         arraypush(output_lines, "global.__app_root = process.cwd();")
-        arraypush(output_lines, "app.listen(" + state.server_port + ", (err) => { if (err) throw err; console.log('Server started on port ' + " + state.server_port + "); });")
+        arraypush(output_lines, "(global.app || app).listen(" + state.server_port + ", (err) => { if (err) throw err; console.log('Server started on port ' + " + state.server_port + "); });")
     }
 
     // Entry point runner

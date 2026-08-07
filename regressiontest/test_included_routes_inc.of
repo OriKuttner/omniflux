@@ -1,0 +1,7 @@
+GET "/sub-route" (req, res) {
+    respond json { "from_sub": true }
+}
+
+POST "/sub-post" (req, res) {
+    respond text "Sub Post OK"
+}
