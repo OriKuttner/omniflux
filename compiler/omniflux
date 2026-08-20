@@ -1154,6 +1154,10 @@ document.addEventListener('click', async (e) => {
         message: err.message
       };
     }
+    function sleep2(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+    global.sleep = sleep2;
     global.errorinfo = errorinfo;
     global.error_info = errorinfo;
     global.formatRuntimeError = formatRuntimeError;
@@ -4181,7 +4185,7 @@ async function watch_loop(input_file, compile_only) {
       }
     }
     while (true) {
-      sleep(1 * 1e3);
+      await sleep(1 * 1e3);
       let changed = false;
       for (let dep_path of deps) {
         if (!fileexists(dep_path)) {
@@ -4241,7 +4245,7 @@ async function watch_loop_ai(input_file, compile_only, strict, cfg) {
       }
     }
     while (true) {
-      sleep(1 * 1e3);
+      await sleep(1 * 1e3);
       let changed = false;
       for (let dep_path of deps) {
         if (!fileexists(dep_path)) {
@@ -4354,11 +4358,11 @@ global.__on_start_hooks.push(async () => {
     exit(0);
   }
 });
-(() => {
+(async () => {
   const hooks = global.__on_start_hooks || [];
   for (const f of hooks) {
     try {
-      f();
+      await f();
     } catch (e) {
       console.error("HOOK EXCEPTION:", e.stack || e);
       process.exit(1);

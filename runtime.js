@@ -1350,6 +1350,10 @@ function errorinfo(err) {
         message: err.message
     };
 }
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+global.sleep = sleep;
 global.errorinfo = errorinfo;
 global.error_info = errorinfo;
 global.formatRuntimeError = formatRuntimeError;
