@@ -1,0 +1,29 @@
+include "stdlib/system.of"
+
+on start {
+    # Test 1: @} before @else
+    var t1 = "@if (val == 1) {\nVal is 1\n@}\n@else {\nVal is not 1\n@}"
+    var res1 = await template(t1, { "val": 2 })
+    if strindexof(res1, "Val is not 1") < 0 {
+        print("Test 1 Failed: expected 'Val is not 1', got: " + res1)
+        exit(1)
+    }
+
+    # Test 2: @} before @else if
+    var t2 = "@if (val == 1) {\nVal is 1\n@}\n@else if (val == 2) {\nVal is 2\n@}\n@else {\nVal is other\n@}"
+    var res2 = await template(t2, { "val": 2 })
+    if strindexof(res2, "Val is 2") < 0 {
+        print("Test 2 Failed: expected 'Val is 2', got: " + res2)
+        exit(1)
+    }
+
+    # Test 3: @} before else (without @ on else)
+    var t3 = "@if (val == 1) {\nVal is 1\n@} else {\nVal is not 1\n@}"
+    var res3 = await template(t3, { "val": 2 })
+    if strindexof(res3, "Val is not 1") < 0 {
+        print("Test 3 Failed: expected 'Val is not 1', got: " + res3)
+        exit(1)
+    }
+
+    print("=== Template Else Forgiveness Test Passed ===")
+}

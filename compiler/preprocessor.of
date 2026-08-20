@@ -106,13 +106,12 @@ define task preprocess_ai_directives(content) {
 
                 if (ch === '#' || (ch === '/' && content[i + 1] === '/')) {
                     while (i < len && content[i] !== '\n') {
-                        result += content[i];
                         i++;
                     }
                     continue;
                 }
 
-                if (ch === '"' || ch === "'") {
+                if (ch === '"' || ch === "'" || ch === '`') {
                     in_string = ch;
                     result += ch;
                     i++;
@@ -216,7 +215,7 @@ define task strip_comments(content) {
 
         // Detect @{ JS escape block start
         var node_open = "@" + "{"
-        if ch == "@" && strsub(content, i + 1, 1) == "{" {
+        if (ch == "@" && strsub(content, i + 1, 1) == "{") {
             result = result + node_open
             i = i + 2
             in_node_block = true
@@ -224,22 +223,22 @@ define task strip_comments(content) {
         }
 
         // Detect block comment /*
-        if ch == "/" && strsub(content, i + 1, 1) == "*" {
+        if (ch == "/" && strsub(content, i + 1, 1) == "*") {
             i = i + 2
             block_comment_depth = 1
             continue
         }
 
         // Detect line comment # or //
-        if ch == "#" || (ch == "/" && strsub(content, i + 1, 1) == "/") {
-            while i < length && strsub(content, i, 1) != "\n" {
+        if (ch == "#" || (ch == "/" && strsub(content, i + 1, 1) == "/")) {
+            while (i < length && strsub(content, i, 1) != "\n") {
                 i = i + 1
             }
             continue
         }
 
         // Detect start of string literal
-        if ch == "\"" || ch == "'" {
+        if (ch == "\"" || ch == "'" || ch == "`") {
             in_string = ch
             result = result + ch
             i = i + 1

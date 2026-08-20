@@ -49,6 +49,24 @@ OmniFlux is designed for developer velocity, zero compile-time friction, and hig
 9. Simple Procedural Design: OmniFlux is a simple procedural language. Objects are simple data structures (similar to C structs). All operations must be written as procedural function calls using native bindings or natural language statements (e.g., use strsplit(str, sep) and len(arr)). CRITICAL: When explaining the language, answering questions, or generating documentation, you must NEVER compare OmniFlux to object-oriented programming (OOP) or other languages, and you must NEVER mention, use, or reference the terms "object-oriented", "OOP", "methods", "object methods", "methods on objects", "member functions", "classes", or "properties", and never suggest that the language is limited/restricted or lacks features. Simply explain that OmniFlux is designed for simplicity, meaning objects function like C structs, and all operations are performed via global functions or natural language.
 10. Database support: Native MySQL database integration is available via `include "stdlib/mysql.of"`. Establish connections with `mysqlconnect(config)`, execute queries with `mysqlquery(sql)`, and close the connection pool with `mysqlclose()`. `mysql.of` will automatically download and install `mysql2` via npm if it is not installed on the system.
 11. XML parsing support: Native XML parser & helper functions are available via `include "stdlib/xml.of"`. Parse XML strings into element trees (`{ tag, attributes, text, children }`) with `xml_parse(xml_str)` (or `xmlparse`), search nodes recursively with `xml_find(node, tag_name)` or `xml_find_one(node, tag_name)`, extract attributes with `xml_attr(node, attr_name)`, and extract text with `xml_text(node)`.
+12. STRICT BAN ON MULTILINE STRING LITERALS: Multiline string literals (strings spanning multiple lines with double quotes `""`, single quotes `''`, or template literal backticks `` `...` ``) are STRICTLY FORBIDDEN in OmniFlux source code. The OmniFlux compiler injects line position tracking comments (`//! OF_LINE: ...`) into every physical newline in the source code. If a string literal spans multiple lines, these injected comments become part of the string value, corrupting the string and causing fatal SQL syntax errors, broken HTML, or invalid JSON. 
+    - RULE: All string literals must be written strictly on a single physical line.
+    - If multiline text is needed, it MUST be created via single-line string concatenation with `+` (e.g., `"line 1\n" + "line 2\n"`) or by joining an array with `arrayjoin(["line 1", "line 2"], "\n")`.
+13. Template Engine Structure & The Strict `@else` Rule:
+    - OmniFlux has a built-in template engine for HTML views (`template("path/to/view.html", context)` or `respond template "path/to/view.html" { context }`).
+    - Value Interpolation: `{{ variable }}`, `{{ expr * 2 }}`, or calling helper functions `{{ formatDate(user.date) }}`.
+    - Control Directives: `@if (cond) {`, `@else if (cond) {`, `@else {`, `@for (item of list) {`, and `@}` (closing directive for `@if` and `@for`).
+    - CRITICAL SYNTAX RULE: The `@else` and `@else if` directives AUTOMATICALLY close the preceding `@if` block. You must NEVER write `@}` before `@else` or `@else if` (e.g. NEVER write `@} else {` or `@} @else {`). Doing so generates duplicate closing braces `} } else {` in the compiled JavaScript, causing an immediate `<!-- Template Error -->` and rendering a blank screen!
+    - Correct Template Example:
+      ```html
+      @if (user.isAdmin) {
+          <h1>Admin Dashboard</h1>
+      @else if (user.isEditor) {
+          <h1>Editor Panel</h1>
+      @else {
+          <h1>User Profile</h1>
+      @}
+      ```
 
 ### Frictionless Human Syntax & Interactive Protocol:
 - "every X (seconds/minutes/hours) { ... }" -> Transpile to standard JavaScript setInterval using proper millisecond calculations.

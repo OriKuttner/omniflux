@@ -371,7 +371,7 @@ function dircreate(path) {
 
 function scriptdir() {
     const path = require('path');
-    return path.dirname(require.main.filename);
+    return require.main && require.main.filename ? path.dirname(require.main.filename) : __dirname;
 }
 
 function setenv(name, value) {
@@ -983,8 +983,8 @@ function template(source, context = {}) {
             includeDepth++;
         }
         
-        // Clean up whitespace between @} and @else / @else if to avoid JS syntax errors
-        html = html.replace(/@\}\s*(?=@else)/g, '@}');
+        // Clean up whitespace and forgive duplicate @} before @else / @else if to avoid JS syntax errors
+        html = html.replace(/@\}\s*@?else/g, '@else');
         
         // Inject AJAX Form/Link SPA client script if it's a full page
         if (html.includes('</body>')) {
@@ -1092,7 +1092,7 @@ document.addEventListener('click', async (e) => {
         const values = [context, ...Object.values(context)];
         return new Function(...keys, jsCode)(...values);
     } catch (e) {
-        return `<!-- Template Error: ${e.message} -->`;
+        return `<div style="color: #b91c1c; padding: 20px; border: 2px solid #f87171; background: #fef2f2; font-family: monospace; direction: ltr; text-align: left; margin: 15px; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);"><strong>OmniFlux Template Error:</strong> ${e.message}</div>`;
     }
 }
 
@@ -1357,7 +1357,8 @@ global.format_runtime_error = formatRuntimeError;
 
 function formatRuntimeError(err, label = 'OmniFlux Runtime Error') {
     console.error('\n\x1b[1m\x1b[31m' + label + ':\x1b[0m');
-    console.error('\x1b[33m' + err.message + '\x1b[0m');
+    console.error('\x1b[33m' + (err ? err.message : '') + '\x1b[0m');
+    if (err && err.stack) console.error(err.stack);
     const info = errorinfo(err);
     if (info && info.file && info.line) {
         console.error('\x1b[1m\x1b[32mAt: ' + info.file + ':' + info.line + '\x1b[0m');

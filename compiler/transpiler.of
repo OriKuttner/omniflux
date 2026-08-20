@@ -49,23 +49,28 @@ define task replace_globals(line) {
     return strreplace(line, "/\\$([a-zA-Z_]\\w*)/g", "global.vars.$1")
 }
 
-define task emit_app_init(out) {
-    arraypush(out, "if (!global.app) {")
-    arraypush(out, "    const express = require('express');")
-    arraypush(out, "    global.app = express();")
-    arraypush(out, "    global.app.use(express.json());")
-    arraypush(out, "    global.app.use(express.urlencoded({ extended: true }));")
-    arraypush(out, "    global.app.use(async (req, res, next) => {")
-    arraypush(out, "        try {")
-    arraypush(out, "            const hooks = global.__on_request_hooks || [];")
-    arraypush(out, "            for (const hook of hooks) {")
-    arraypush(out, "                if (!res.headersSent) { await hook(req, res); }")
-    arraypush(out, "            }")
-    arraypush(out, "            if (!res.headersSent) { next(); }")
-    arraypush(out, "        } catch (e) { next(e); }")
-    arraypush(out, "    });")
-    arraypush(out, "}")
-    arraypush(out, "var app = global.app;")
+define task emit_app_init(out, state) {
+    if !state.app_initted {
+        state.app_initted = true
+        arraypush(out, "if (!global.app) {")
+        arraypush(out, "    const express = require('express');")
+        arraypush(out, "    global.express = express;")
+        arraypush(out, "    global.app = express();")
+        arraypush(out, "    global.app.use(express.json());")
+        arraypush(out, "    global.app.use(express.urlencoded({ extended: true }));")
+        arraypush(out, "    global.app.use(async (req, res, next) => {")
+        arraypush(out, "        try {")
+        arraypush(out, "            const hooks = global.__on_request_hooks || [];")
+        arraypush(out, "            for (const hook of hooks) {")
+        arraypush(out, "                if (!res.headersSent) { await hook(req, res); }")
+        arraypush(out, "            }")
+        arraypush(out, "            if (!res.headersSent) { next(); }")
+        arraypush(out, "        } catch (e) { next(e); }")
+        arraypush(out, "    });")
+        arraypush(out, "}")
+        arraypush(out, "var express = global.express;")
+        arraypush(out, "var app = global.app;")
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -183,7 +188,7 @@ define task transpile_line(raw_line, filename, user_tasks, line_num, state) {
         var restored_line = ol
         @{
             restored_line = ol.replace(/__STR_PLACEHOLDER_(\d+)__/g, (match, idx) => {
-                return state.strings_list[parseInt(idx, 10)];
+                return state.strings_list[parseInt(idx, 10)].replace(/\$/g, '$$$$');
             });
         @}
         if line_num > 0 {
@@ -200,11 +205,11 @@ define task count_braces(str) {
     var close_count = 0
     var i = 0
     var length = len(str)
-    while i < length {
+    while (i < length) {
         var ch = strsub(str, i, 1)
-        if ch == "{" {
+        if (ch == "{") {
             open_count = open_count + 1
-        } else if ch == "}" {
+        } else if (ch == "}") {
             close_count = close_count + 1
         }
         i = i + 1
@@ -272,6 +277,7 @@ define task pre_process_line(raw_line, user_tasks) {
 }
 
 define task transpile_line_core(raw_line, filename, user_tasks, line_num, state) {
+    @{ if (typeof raw_line !== 'string') console.error("RAW_LINE IS NOT STRING:", filename, line_num, typeof raw_line, raw_line); @}
     var line = strtrim(raw_line)
     var out = []
 
@@ -342,7 +348,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     }
 
     // --- Lifecycle hooks ---
-    if match(line, "/^on\\s+start\\s*\\{/i") {
+    if (match(line, "/^on\\s+start\\s*\\{/i")) {
         state.on_start_count = state.on_start_count + 1
         var fn_name = "__on_start_" + state.on_start_count
         arraypush(state.on_start_funcs, fn_name)
@@ -350,7 +356,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         arraypush(out, "async function " + fn_name + "() {")
         return out
     }
-    if match(line, "/^on\\s+shutdown\\s*\\{/i") {
+    if (match(line, "/^on\\s+shutdown\\s*\\{/i")) {
         state.on_shutdown_count = state.on_shutdown_count + 1
         var fn_sd = "__on_shutdown_" + state.on_shutdown_count
         arraypush(state.on_shutdown_funcs, fn_sd)
@@ -444,7 +450,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     var listen_m = match(line, "/^listen\\s+on\\s+port\\s+(.*)/i")
     if listen_m {
         state.server_port = strtrim(listen_m[0])
-        emit_app_init(out)
+        emit_app_init(out, state)
         return out
     }
 
@@ -452,7 +458,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     var route_line = line
     @{
         route_line = line.replace(/__STR_PLACEHOLDER_(\d+)__/g, (match, idx) => {
-            return state.strings_list[parseInt(idx, 10)];
+            return state.strings_list[parseInt(idx, 10)].replace(/\$/g, '$$$$');
         });
     @}
 
@@ -462,7 +468,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         var route_path = route_m[1]
         var route_params = route_m[2]
         arraypush(state.block_stack, "route")
-        emit_app_init(out)
+        emit_app_init(out, state)
         arraypush(out, "app." + route_method + "(\"" + route_path + "\", async (" + route_params + ") => { try {")
         return out
     }
@@ -483,7 +489,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
 
     if dir_name != "" {
         var mount_path = "/" + strreplace(dir_name, "/^\\//", "")
-        emit_app_init(out)
+        emit_app_init(out, state)
         arraypush(out, "app.use(\"" + mount_path + "\", express.static(require('path').resolve(\"" + dir_name + "\")));")
         arraypush(out, "app.use(express.static(require('path').resolve(\"" + dir_name + "\")));")
         return out
@@ -593,27 +599,26 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         arraypush(out, "        " + err_var + ".file = _err_info.file;")
         arraypush(out, "        " + err_var + ".line = _err_info.line;")
         arraypush(out, "    }")
-        return out
     }
 
     // --- else if COND (with or without leading }) ---
-    var elif_m = match(line, "/^(\\}\\s*)?else\\s+if\\s+(.*?)\\s*\\{/i")
+    var elif_m = match(line, "/^(?:\\}\\s*)?else\\s+if\\s+(.*?)\\s*\\{\\s*$/i")
     if elif_m {
         var prefix = ""
-        if elif_m[0] {
+        if match(line, "/^\\}/") {
             arraypop(state.block_stack)
             prefix = "} "
         }
         arraypush(state.block_stack, "normal")
-        arraypush(out, prefix + "else if " + ensure_parens(elif_m[1]) + " {")
+        arraypush(out, prefix + "else if " + ensure_parens(elif_m[0]) + " {")
         return out
     }
 
     // --- else (with or without leading }) ---
-    var else_m = match(line, "/^(\\}\\s*)?else\\s*\\{/i")
+    var else_m = match(line, "/^(?:\\}\\s*)?else\\s*\\{\\s*$/i")
     if else_m {
         var prefix2 = ""
-        if else_m[0] {
+        if match(line, "/^\\}/") {
             arraypop(state.block_stack)
             prefix2 = "} "
         }
@@ -623,7 +628,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     }
 
     // --- if COND ---
-    var if_m = match(line, "/^if\\s+(.*?)\\s*\\{/i")
+    var if_m = match(line, "/^if\\s+(.*?)\\s*\\{\\s*$/i")
     if if_m {
         arraypush(state.block_stack, "normal")
         arraypush(out, "if " + ensure_parens(if_m[0]) + " {")
@@ -631,14 +636,12 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     }
 
     // --- switch ---
-    var switch_m = match(line, "/^switch\\s+(.*?)\\s*\\{/i")
+    var switch_m = match(line, "/^switch\\s+(.*?)\\s*\\{\\s*$/i")
     if switch_m {
         arraypush(state.block_stack, "normal")
         arraypush(out, "switch (" + strtrim(switch_m[0]) + ") {")
         return out
     }
-
-
 
     // --- Count unmatched opens and closes in the line ---
     var local_stack = []
@@ -646,12 +649,12 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
     var unmatched_opens = 0
     var line_len = len(line)
     var char_idx = 0
-    while char_idx < line_len {
+    while (char_idx < line_len) {
         var char = strsub(line, char_idx, 1)
-        if char == "{" {
+        if (char == "{") {
             arraypush(local_stack, "{")
-        } else if char == "}" {
-            if len(local_stack) > 0 {
+        } else if (char == "}") {
+            if (len(local_stack) > 0) {
                 arraypop(local_stack)
             } else {
                 unmatched_closes = unmatched_closes + 1
@@ -695,7 +698,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
             
             // Replace the first unmatched '}' in line with close_js
             @{
-                line = line.replace('}', close_js);
+                line = line.replace(String.fromCharCode(125), close_js);
             @}
             c_idx = c_idx + 1
         }
@@ -723,21 +726,23 @@ define task transpile(content, filename, user_tasks, runtime_js) {
     @{
         const dq = String.fromCharCode(34);
         const sq = String.fromCharCode(39);
-        const pattern = "(\\binclude\\s+)(" + dq + "(\\\\.|[^\\\\\\" + dq + "])*" + dq + "|" + sq + "(\\\\.|[^\\\\\\" + sq + "])*" + sq + ")|(" + dq + "(\\\\.|[^\\\\\\" + dq + "])*" + dq + "|" + sq + "(\\\\.|[^\\\\\\" + sq + "])*" + sq + ")";
+        const bt = String.fromCharCode(96);
+        const bs = String.fromCharCode(92);
+        const dq_sq_pat = "(?:" + dq + "(?:" + bs + bs + ".|[^" + bs + bs + dq + "])*" + dq + "|" + sq + "(?:" + bs + bs + ".|[^" + bs + bs + sq + "])*" + sq + ")";
+        const bt_pat = "(?:" + bt + "(?:" + bs + bs + ".|[^" + bs + bs + bt + "])*" + bt + ")";
+        const pattern = "(\\binclude\\s+)(" + dq_sq_pat + ")|(" + dq_sq_pat + ")|(" + bt_pat + ")";
         const str_regex = new RegExp(pattern, 'g');
-        content_with_placeholders = content.replace(str_regex, (match, p1, p2, p3, p4, p5) => {
+        content_with_placeholders = content.replace(str_regex, (match, p1, p2, p3, p4) => {
             if (p1) {
                 return match;
             }
             const newlines = match.split('\n').length - 1;
-            let safe_str = match;
-            if (newlines > 0) {
-                if (match.startsWith('"') || match.startsWith("'")) {
-                    const quote = match[0];
-                    const inner = match.slice(1, -1).replace(/\n/g, '\\n');
-                    safe_str = quote + inner + quote;
-                }
+            if (newlines === 0) {
+                return match;
             }
+            const q = match[0];
+            const inner = match.slice(1, -1).replace(/\r?\n/g, String.fromCharCode(92) + 'n');
+            const safe_str = q + inner + q;
             strings_list.push(safe_str);
             return "__STR_PLACEHOLDER_" + (strings_list.length - 1) + "__" + "\n".repeat(newlines);
         });
@@ -757,6 +762,7 @@ define task transpile(content, filename, user_tasks, runtime_js) {
         timer_count: 0,
         server_port: "",
         in_node_block: false,
+        app_initted: false,
         strings_list: strings_list
     };
 

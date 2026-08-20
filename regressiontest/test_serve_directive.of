@@ -1,9 +1,20 @@
 include "stdlib/network.of"
 
-listen on port 3000
+listen on port 19993
 
 serve "public"
 
 GET "/" (req, res) {
     respond text "OK"
+}
+
+on shutdown {
+    print("Serve test server shutting down...");
+}
+
+on start {
+    wait 1 second
+    var res1 = networkget("http://localhost:19993/")
+    print("Serve test: %s", res1)
+    process.emit("SIGINT")
 }

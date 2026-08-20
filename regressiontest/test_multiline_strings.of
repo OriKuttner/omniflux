@@ -1,0 +1,50 @@
+include "stdlib/system.of"
+
+on start {
+    # Test 1: Multiline backtick string
+    var sql = `SELECT * FROM users
+WHERE active = 1
+ORDER BY id DESC`
+
+    if strindexof(sql, "OF_LINE") >= 0 {
+        print("Test 1 Failed: sql string contains OF_LINE comment!")
+        exit(1)
+    }
+
+    if strindexof(sql, "ORDER BY id DESC") < 0 {
+        print("Test 1 Failed: sql string missing expected text")
+        exit(1)
+    }
+
+    # Test 2: Multiline string in Node block
+    var node_html = ""
+    @{
+        node_html = `
+        <div class="test">
+            <h1>Hello World</h1>
+        </div>
+        `;
+    @}
+
+    if strindexof(node_html, "OF_LINE") >= 0 {
+        print("Test 2 Failed: node_html string contains OF_LINE comment!")
+        exit(1)
+    }
+
+    if strindexof(node_html, "<h1>Hello World</h1>") < 0 {
+        print("Test 2 Failed: node_html missing expected text")
+        exit(1)
+    }
+
+    # Test 3: Multiline double quoted string
+    var multiline_dq = "Line 1
+Line 2
+Line 3"
+
+    if strindexof(multiline_dq, "OF_LINE") >= 0 {
+        print("Test 3 Failed: multiline_dq contains OF_LINE comment!")
+        exit(1)
+    }
+
+    print("=== Multiline String Line Tracking Test Passed ===")
+}
