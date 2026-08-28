@@ -13,7 +13,7 @@
 //   7. Bundle with esbuild
 //   8. Run the output (unless --compile-only)
 
-$VERSION = "1.1.6"
+$VERSION = "1.1.7"
 
 include "compiler/bundler.of"
 include "compiler/validator.of"
@@ -428,13 +428,13 @@ define task ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
                 const r_idx = ai_response.indexOf(ready_marker);
                 if (s_idx !== -1 && r_idx !== -1 && s_idx < r_idx) {
                     let content = ai_response.substring(s_idx + source_marker.length, r_idx).trim();
-                    content = content.replace(/^```(?:omniflux|of|[a-zA-Z0-9]*)\s*\n?/i, "");
-                    content = content.replace(/\n?```\s*$/i, "").trim();
+                    content = content.replace(new RegExp("^\\x60{3}(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\x0a?", "i"), "");
+                    content = content.replace(new RegExp("\\x0a?\\x60{3}\\s*$", "i"), "").trim();
                     updated_source = content;
                 } else if (s_idx !== -1 && r_idx === -1) {
                     let content = ai_response.substring(s_idx + source_marker.length).trim();
-                    content = content.replace(/^```(?:omniflux|of|[a-zA-Z0-9]*)\s*\n?/i, "");
-                    content = content.replace(/\n?```\s*$/i, "").trim();
+                    content = content.replace(new RegExp("^\\x60{3}(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\x0a?", "i"), "");
+                    content = content.replace(new RegExp("\\x0a?\\x60{3}\\s*$", "i"), "").trim();
                     updated_source = content;
                 }
             @}
@@ -482,12 +482,12 @@ define task ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
                 if (r_idx2 !== -1) {
                     js_code = ai_response.substring(r_idx2 + ready_marker2.length).trim();
                 }
-                js_code = js_code.replace(/^```(?:javascript|js|[a-zA-Z0-9]*)\s*\n?/i, "");
-                const end_fence = js_code.indexOf("\n```");
+                js_code = js_code.replace(new RegExp("^\\x60{3}(?:javascript|js|[a-zA-Z0-9]*)\\s*\\n?", "i"), "");
+                const end_fence = js_code.indexOf("\n" + String.fromCharCode(96).repeat(3));
                 if (end_fence !== -1) {
                     js_code = js_code.substring(0, end_fence).trim();
                 } else {
-                    js_code = js_code.replace(/\n?```\s*$/i, "").trim();
+                    js_code = js_code.replace(new RegExp("\\n?\\x60{3}\\s*$", "i"), "").trim();
                 }
             @}
 

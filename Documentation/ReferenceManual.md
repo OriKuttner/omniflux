@@ -939,6 +939,8 @@ Provides tasks for sending HTTP requests and talking to public APIs:
 * `networkget(url)`: Performs an HTTP GET request to the specified URL. Automatically parses and returns JSON if the response is JSON, otherwise returns plain text.
 * `networkpost(url, data)`: Performs an HTTP POST request to the specified URL, sending the data payload (either an object or a raw string).
 * `uploadfile(req, dest_dir)`: Parses a multipart/form-data request, saving uploaded files to `dest_dir` with unique filenames, and populates `req.files` (metadata array), `req.file` (shortcut to first file), and `req.body` (text fields).
+* `encodeurl(str)` (alias `encode_url`): Encodes a string to a URI-encoded format (converts spaces, special characters, and non-ASCII characters).
+* `decodeurl(str)` (alias `decode_url`): Decodes a URI-encoded string back to its original UTF-8 representation.
 ```omniflux
 include "stdlib/network.of"
 

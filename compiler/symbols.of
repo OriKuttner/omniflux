@@ -55,6 +55,8 @@ var BUILTINS = [
     "networkget", "network_get",
     "networkpost", "network_post",
     "uploadfile", "upload_file",
+    "encodeurl", "encode_url",
+    "decodeurl", "decode_url",
     // Template
     "template",
     // Strings

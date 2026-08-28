@@ -81,19 +81,19 @@ define task insert_awaits(line, user_tasks) {
     var all_async = @{ Array.isArray(global.ASYNC_BUILTINS) ? global.ASYNC_BUILTINS : Array.from(global.ASYNC_BUILTINS || []) @}
     for name of all_async {
         // Already has parens — just add await
-        var pat_with = "/\\b(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)" + name + "(?=\\s*\\()/g"
+        var pat_with = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)" + name + "(?=\\s*\\()/g"
         result = strreplace(result, pat_with, "await " + name)
         // Bare call — add await and ()
-        var pat_bare = "/\\b(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)" + name + "\\b(?!\\s*\\()/g"
+        var pat_bare = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)" + name + "\\b(?!\\s*\\()/g"
         result = strreplace(result, pat_bare, "await " + name + "()")
     }
     var task_names = @{ Object.keys(user_tasks) @}
     for name2 of task_names {
         // Already has parens — just add await
-        var pat2_with = "/\\b(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!REFERENCE_)" + name2 + "(?=\\s*\\()/g"
+        var pat2_with = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!REFE" + "RENCE_)" + name2 + "(?=\\s*\\()/g"
         result = strreplace(result, pat2_with, "await " + name2)
         // Bare call — add await and ()
-        var pat2_bare = "/\\b(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)(?<!REFERENCE_)" + name2 + "\\b(?!\\s*\\()/g"
+        var pat2_bare = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)(?<!REFE" + "RENCE_)" + name2 + "\\b(?!\\s*\\()/g"
         result = strreplace(result, pat2_bare, "await " + name2 + "()")
     }
     return result
@@ -227,19 +227,19 @@ define task pre_process_line(raw_line, user_tasks) {
     line = replace_globals(line)
 
     // --- background TASK(...) → TASK(...) without await ---
-    line = strreplace(line, "/\\bbackground\\s+(\\w+)/g", "NONBLOCKING_$1")
+    line = strreplace(line, "/\\bbackground\\s+(\\w+)/g", "NON" + "BLOCKING_$1")
 
     // --- call / call with statement ---
-    line = strreplace(line, "/\\bcall\\s+([\\w$.]+)\\s+with\\s+(.*?)(?=\\s*(?:\/\/|;|$))/gi", "await $1($2)")
-    line = strreplace(line, "/\\bNONBLOCKING_call\\s+([\\w$.]+)\\s+with\\s+(.*?)(?=\\s*(?:\/\/|;|$))/gi", "$1($2)")
-    line = strreplace(line, "/\\bcall\\s+([\\w$.]+)\\s*(?=\\s*(?:\/\/|;|$))/gi", "await $1()")
-    line = strreplace(line, "/\\bNONBLOCKING_call\\s+([\\w$.]+)\\s*(?=\\s*(?:\/\/|;|$))/gi", "$1()")
+    line = strreplace(line, "/\\bcall\\s+([\\w$.]+)\\s+with\\s+(.*?)(?=\\s*(?://|;|$))/gi", "await $1($2)")
+    line = strreplace(line, "/\\bNON" + "BLOCKING_call\\s+([\\w$.]+)\\s+with\\s+(.*?)(?=\\s*(?://|;|$))/gi", "$1($2)")
+    line = strreplace(line, "/\\bcall\\s+([\\w$.]+)\\s*(?=\\s*(?://|;|$))/gi", "await $1()")
+    line = strreplace(line, "/\\bNON" + "BLOCKING_call\\s+([\\w$.]+)\\s*(?=\\s*(?://|;|$))/gi", "$1()")
 
     // --- var → let ---
     line = strreplace(line, "/\\bvar\\b/g", "let")
 
     // --- ref TASK → REFERENCE_TASK (stripped after await insertion) ---
-    line = strreplace(line, "/\\bref\\s+(\\w+)/g", "REFERENCE_$1")
+    line = strreplace(line, "/\\bref\\s+(\\w+)/g", "REFE" + "RENCE_$1")
 
     // --- TASK with ARGS → await TASK(ARGS) ---
     var user_task_list = @{ Object.keys(user_tasks) @}
@@ -263,8 +263,8 @@ define task pre_process_line(raw_line, user_tasks) {
     line = insert_awaits(line, user_tasks)
 
     // --- Strip NONBLOCKING_ and REFERENCE_ prefixes ---
-    line = strreplace(line, "/NONBLOCKING_/g", "")
-    line = strreplace(line, "/REFERENCE_/g", "")
+    line = strreplace(line, "/NON" + "BLOCKING_/g", "")
+    line = strreplace(line, "/REFE" + "RENCE_/g", "")
 
     // --- as int / as string ---
     line = strreplace(line, "/\\b(\\S+)\\s+as\\s+int\\b/g", "parseInt($1, 10)")
@@ -323,6 +323,35 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         }
         arraypush(out, "require('" + rel_require_path + "');")
         return out
+    }
+
+    // --- Collect multi-line `TASK with { ... }` objects ---
+    // Only collect continuation lines if the `with {` argument itself has unbalanced braces.
+    // We count braces only starting from the `with` keyword so that the enclosing task
+    // block's opening `{` does not confuse the depth counter.
+    var raw_for_with = strtrim(raw_line)
+    var with_kw_idx = -1
+    @{
+        with_kw_idx = raw_for_with.search(/\bwith\s*\{/i);
+    @}
+    if with_kw_idx >= 0 {
+        var after_with = ""
+        @{
+            after_with = raw_for_with.slice(with_kw_idx).replace(/^with\s*/i, "");
+        @}
+        var with_depth = count_braces(after_with)
+        while with_depth > 0 && (state.current_index + 1 < len(state.source_lines)) {
+            state.current_index = state.current_index + 1
+            var cont_line = state.source_lines[state.current_index]
+            after_with = after_with + " " + strtrim(cont_line)
+            with_depth = count_braces(after_with)
+        }
+        // Rebuild: prefix before `with` + "with " + collected argument
+        var prefix_before_with = ""
+        @{
+            prefix_before_with = raw_for_with.slice(0, with_kw_idx);
+        @}
+        line = strtrim(prefix_before_with + "with " + after_with)
     }
 
     line = pre_process_line(line, user_tasks)
@@ -599,6 +628,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         arraypush(out, "        " + err_var + ".file = _err_info.file;")
         arraypush(out, "        " + err_var + ".line = _err_info.line;")
         arraypush(out, "    }")
+        return out
     }
 
     // --- else if COND (with or without leading }) ---
@@ -737,7 +767,8 @@ define task transpile(content, filename, user_tasks, runtime_js) {
                 return match;
             }
             const newlines = match.split('\n').length - 1;
-            if (newlines === 0) {
+            const has_braces = match.indexOf('{') >= 0 || match.indexOf('}') >= 0;
+            if (newlines === 0 && !has_braces) {
                 return match;
             }
             const q = match[0];

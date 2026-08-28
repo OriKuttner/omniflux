@@ -736,6 +736,15 @@ function strlower(str) {
     return String(str || '').toLowerCase();
 }
 
+function encodeurl(str) {
+    return encodeURIComponent(String(str || ''));
+}
+
+function decodeurl(str) {
+    return decodeURIComponent(String(str || ''));
+}
+
+
 function arraypush(arr, item) {
     if (Array.isArray(arr)) {
         arr.push(item);
@@ -1239,6 +1248,10 @@ global.strupper = strupper;
 global.str_upper = strupper;
 global.strlower = strlower;
 global.str_lower = strlower;
+global.encodeurl = encodeurl;
+global.encode_url = encodeurl;
+global.decodeurl = decodeurl;
+global.decode_url = decodeurl;
 
 // New Path bindings
 global.pathjoin = pathjoin;
