@@ -1,0 +1,25 @@
+# Test: multi-line `with { }` object arguments compile and run correctly.
+# The connect_dev() task attempts a local connection which is expected to fail
+# in the test environment, triggering the on-error fallback that returns "dev_fail".
+
+include "stdlib/mysql.of"
+include "stdlib/system.of"
+
+define task connect_dev() {
+    mysql_connect with {
+        host: "127.0.0.1",
+        user: "ori",
+        password: "",
+        database: "test"
+    }
+    mysql_query("SELECT 1", null)
+    return "dev_ok"
+} on error (err) {
+    return "dev_fail"
+}
+
+on start {
+    var result = connect_dev()
+    print(result)
+    exit(0)
+}

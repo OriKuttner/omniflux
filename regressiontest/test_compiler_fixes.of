@@ -1,0 +1,69 @@
+include "regressiontest/test_compiler_fixes_inc.of"
+
+define task test_as_int() {
+    var str_val = "123"
+    var num_val = str_val as int
+    if num_val != 123 {
+        print("FAIL: as int returned %v instead of 123", num_val)
+        exit(1)
+    }
+    print("PASS: as int returned %d", num_val)
+}
+
+define task test_globals() {
+    if $global_shared_var != "shared_value" {
+        print("FAIL: $global_shared_var is '%v'", $global_shared_var)
+        exit(1)
+    }
+    print("PASS: $global_shared_var = '%s'", $global_shared_var)
+
+    if top_level_shared != 42 {
+        print("FAIL: top_level_shared is '%v'", top_level_shared)
+        exit(1)
+    }
+    print("PASS: top_level_shared = %d", top_level_shared)
+
+    if top_level_async_result != "resolved_data" {
+        print("FAIL: top_level_async_result is '%v'", top_level_async_result)
+        exit(1)
+    }
+    print("PASS: top_level_async_result = '%s'", top_level_async_result)
+}
+
+define task test_async_await() {
+    var res = get_async_data()
+    if res != "resolved_data" {
+        print("FAIL: async call returned '%v'", res)
+        exit(1)
+    }
+    print("PASS: async call returned '%s'", res)
+}
+
+# Call function at top level outside on start
+var top_level_func_call_res = get_async_data()
+
+define task mock_with_func(opts) {
+    return opts
+}
+
+define task test_with_syntax() {
+    var res1 = mock_with_func with { a: 1, b: 2 }
+    if res1.a != 1 {
+        print("FAIL: with object transpilation failed")
+        exit(1)
+    }
+    print("PASS: with object transpilation verified")
+}
+
+on start {
+    test_as_int()
+    test_globals()
+    test_async_await()
+    test_with_syntax()
+    if top_level_func_call_res != "resolved_data" {
+        print("FAIL: top_level_func_call_res is '%v'", top_level_func_call_res)
+        exit(1)
+    }
+    print("PASS: top_level_func_call_res = '%s'", top_level_func_call_res)
+    print("=== All 4 Compiler Bug Fixes Verified Successfully ===")
+}

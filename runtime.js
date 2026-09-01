@@ -744,6 +744,51 @@ function decodeurl(str) {
     return decodeURIComponent(String(str || ''));
 }
 
+// --- Math ---
+function round(x, decimals) {
+    const n = Number(x);
+    if (decimals === undefined || decimals === null) return Math.round(n);
+    const factor = Math.pow(10, parseInt(decimals, 10));
+    return Math.round(n * factor) / factor;
+}
+
+function ceil(x) {
+    return Math.ceil(Number(x));
+}
+
+function floor(x) {
+    return Math.floor(Number(x));
+}
+
+function abs(x) {
+    return Math.abs(Number(x));
+}
+
+function sqrt(x) {
+    return Math.sqrt(Number(x));
+}
+
+function pow(x, y) {
+    return Math.pow(Number(x), Number(y));
+}
+
+function min(...args) {
+    if (args.length === 1 && Array.isArray(args[0])) return Math.min(...args[0]);
+    return Math.min(...args.map(Number));
+}
+
+function max(...args) {
+    if (args.length === 1 && Array.isArray(args[0])) return Math.max(...args[0]);
+    return Math.max(...args.map(Number));
+}
+
+function random(minVal, maxVal) {
+    if (minVal === undefined) return Math.random();
+    const lo = Number(minVal);
+    const hi = Number(maxVal);
+    return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+}
+
 
 function arraypush(arr, item) {
     if (Array.isArray(arr)) {
@@ -1252,6 +1297,17 @@ global.encodeurl = encodeurl;
 global.encode_url = encodeurl;
 global.decodeurl = decodeurl;
 global.decode_url = decodeurl;
+
+// Math bindings
+global.round = round;
+global.ceil = ceil;
+global.floor = floor;
+global.abs = abs;
+global.sqrt = sqrt;
+global.pow = pow;
+global.min = min;
+global.max = max;
+global.random = random;
 
 // New Path bindings
 global.pathjoin = pathjoin;

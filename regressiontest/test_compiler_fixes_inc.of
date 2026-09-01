@@ -1,0 +1,9 @@
+# test_compiler_fixes_inc.of
+var $global_shared_var = "shared_value"
+var top_level_shared = 42
+
+define task get_async_data() {
+    return "resolved_data"
+}
+
+var top_level_async_result = get_async_data()

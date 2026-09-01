@@ -583,6 +583,16 @@ OmniFlux provides native bindings to common backend services, making setups extr
   * `strreplace(str, search, replacement)`: Replaces occurrences of `search` (string or regex) with `replacement`. If a string is passed as `search`, all occurrences are replaced.
   * `strupper(str)`: Converts the string to uppercase.
   * `strlower(str)`: Converts the string to lowercase.
+* **Math Functions:** Common mathematical operations without needing OOP syntax:
+  * `round(x, decimals?)`: Rounds `x` to the nearest integer. If `decimals` is provided, rounds to that many decimal places (e.g., `round(3.14159, 2)` → `3.14`).
+  * `ceil(x)`: Rounds `x` up to the nearest integer.
+  * `floor(x)`: Rounds `x` down to the nearest integer.
+  * `abs(x)`: Returns the absolute value of `x`.
+  * `sqrt(x)`: Returns the square root of `x`.
+  * `pow(x, y)`: Returns `x` raised to the power of `y`.
+  * `min(x, y)` or `min(arr)`: Returns the smallest value. Can accept two or more arguments, or a single array.
+  * `max(x, y)` or `max(arr)`: Returns the largest value. Can accept two or more arguments, or a single array.
+  * `random()`: Returns a random float between `0.0` and `1.0`. If `min` and `max` integers are provided (`random(min, max)`), returns a random integer in that range (inclusive).
 * **Arrays & Lists:** Procedural array operations:
   * `arraypush(arr, item)`: Appends an item to the end of the array.
   * `arrayunshift(arr, item)`: Prepends an item to the beginning of the array.

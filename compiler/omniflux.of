@@ -13,7 +13,7 @@
 //   7. Bundle with esbuild
 //   8. Run the output (unless --compile-only)
 
-$VERSION = "1.1.7"
+$VERSION = "1.1.8"
 
 include "compiler/bundler.of"
 include "compiler/validator.of"
@@ -324,47 +324,71 @@ define task read_system_prompt() {
 // ---------------------------------------------------------------------------
 // detect_missing_includes: scans source code to find missing stdlib includes
 // ---------------------------------------------------------------------------
-define task detect_missing_includes(source_code, abs_path = "") {
+define task detect_missing_includes(source_code, abs_path = "", compiled_map = null) {
     var missing = []
-    
+
+    @{
+        const is_already_included = (lib_name) => {
+            if (source_code.includes(lib_name) || abs_path.endsWith(lib_name)) return true;
+            if (compiled_map && typeof compiled_map === 'object') {
+                for (const k of Object.keys(compiled_map)) {
+                    if (k.endsWith(lib_name)) return true;
+                }
+            }
+            return false;
+        };
+    @}
+
     // Check encrypt/base64
     if match(source_code, "/\\b(encrypt|decrypt|base64_encode|base64encode|encodebase64|base64_decode|base64decode|decodebase64)\\s*(?:\\(|with\\b)/") {
-        if !match(source_code, "/stdlib\\/encrypt\\.of/") && !match(abs_path, "/stdlib\\/encrypt\\.of$/") {
+        var inc_enc = false
+        @{ inc_enc = is_already_included("stdlib/encrypt.of"); @}
+        if !inc_enc {
             arraypush(missing, "stdlib/encrypt.of")
         }
     }
     
     // Check network
     if match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file)\\s*(?:\\(|with\\b)/") {
-        if !match(source_code, "/stdlib\\/network\\.of/") && !match(abs_path, "/stdlib\\/network\\.of$/") {
+        var inc_net = false
+        @{ inc_net = is_already_included("stdlib/network.of"); @}
+        if !inc_net {
             arraypush(missing, "stdlib/network.of")
         }
     }
 
     // Check datetime
     if match(source_code, "/\\b(datetime_now|datetime_format|datetimeparse|datetime_parse)\\s*(?:\\(|with\\b)/") {
-        if !match(source_code, "/stdlib\\/datetime\\.of/") && !match(abs_path, "/stdlib\\/datetime\\.of$/") {
+        var inc_dt = false
+        @{ inc_dt = is_already_included("stdlib/datetime.of"); @}
+        if !inc_dt {
             arraypush(missing, "stdlib/datetime.of")
         }
     }
 
     // Check mysql
     if match(source_code, "/\\b(mysqlconnect|mysql_connect|mysqlquery|mysql_query|mysqlclose|mysql_close)\\s*(?:\\(|with\\b)/") {
-        if !match(source_code, "/stdlib\\/mysql\\.of/") && !match(abs_path, "/stdlib\\/mysql\\.of$/") {
+        var inc_sql = false
+        @{ inc_sql = is_already_included("stdlib/mysql.of"); @}
+        if !inc_sql {
             arraypush(missing, "stdlib/mysql.of")
         }
     }
 
     // Check system
     if match(source_code, "/\\b(system|exec|spawn|pterminate|pwait|pstatus)\\s*(?:\\(|with\\b)/") {
-        if !match(source_code, "/stdlib\\/system\\.of/") && !match(abs_path, "/stdlib\\/system\\.of$/") {
+        var inc_sys = false
+        @{ inc_sys = is_already_included("stdlib/system.of"); @}
+        if !inc_sys {
             arraypush(missing, "stdlib/system.of")
         }
     }
 
     // Check xml
     if match(source_code, "/\\b(xml_parse|xmlparse|xml_find|xmlfind|xml_find_one|xmlfindone|xml_attr|xmlattr|xml_text|xmltext)\\s*(?:\\(|with\\b)/") {
-        if !match(source_code, "/stdlib\\/xml\\.of/") && !match(abs_path, "/stdlib\\/xml\\.of$/") {
+        var inc_xml = false
+        @{ inc_xml = is_already_included("stdlib/xml.of"); @}
+        if !inc_xml {
             arraypush(missing, "stdlib/xml.of")
         }
     }
@@ -603,7 +627,7 @@ define task read_runtime() {
 // ---------------------------------------------------------------------------
 // compile_file: strip → validate → prescan → transpile for a single file
 // ---------------------------------------------------------------------------
-define task compile_file(abs_path, runtime_js, global_user_tasks) {
+define task compile_file(abs_path, runtime_js, global_user_tasks, compiled_map = null) {
     var raw = fileread(abs_path)
     var filename = pathbasename(abs_path)
 
@@ -611,7 +635,7 @@ define task compile_file(abs_path, runtime_js, global_user_tasks) {
     var content = strip_comments(raw)
 
     // Check if source requires AI compilation (missing includes or AI directives)
-    var missing_libs = detect_missing_includes(content, abs_path)
+    var missing_libs = detect_missing_includes(content, abs_path, compiled_map)
     var has_directives = match(content, "/(?:^|\\n)\\s*>>>/")
 
     if len(missing_libs) > 0 || has_directives {
@@ -726,7 +750,7 @@ define task build_once(input_file, compile_only, strict, cfg, force) {
 
         // Second pass: compile each file
         for dep_path of deps {
-            var js = compile_file(dep_path, runtime_js, global_user_tasks)
+            var js = compile_file(dep_path, runtime_js, global_user_tasks, compiled_map)
             if !js {
                 // Local compilation failed — try AI fallback
                 if strict || !cfg {

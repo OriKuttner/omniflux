@@ -46,7 +46,13 @@ define task clean_template_args(content) {
 // Helper: replace all $VAR references with global.vars.VAR
 // ---------------------------------------------------------------------------
 define task replace_globals(line) {
-    return strreplace(line, "/\\$([a-zA-Z_]\\w*)/g", "global.vars.$1")
+    var result = line
+    @{
+        try {
+            result = result.replace(/\$([a-zA-Z_]\w*)/g, (m, p1) => "global.vars." + p1);
+        } catch(e) {}
+    @}
+    return result
 }
 
 define task emit_app_init(out, state) {
@@ -78,24 +84,27 @@ define task emit_app_init(out, state) {
 // ---------------------------------------------------------------------------
 define task insert_awaits(line, user_tasks) {
     var result = line
-    var all_async = @{ Array.isArray(global.ASYNC_BUILTINS) ? global.ASYNC_BUILTINS : Array.from(global.ASYNC_BUILTINS || []) @}
-    for name of all_async {
-        // Already has parens — just add await
-        var pat_with = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)" + name + "(?=\\s*\\()/g"
-        result = strreplace(result, pat_with, "await " + name)
-        // Bare call — add await and ()
-        var pat_bare = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)" + name + "\\b(?!\\s*\\()/g"
-        result = strreplace(result, pat_bare, "await " + name + "()")
-    }
-    var task_names = @{ Object.keys(user_tasks) @}
-    for name2 of task_names {
-        // Already has parens — just add await
-        var pat2_with = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!REFE" + "RENCE_)" + name2 + "(?=\\s*\\()/g"
-        result = strreplace(result, pat2_with, "await " + name2)
-        // Bare call — add await and ()
-        var pat2_bare = "/\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)(?<!REFE" + "RENCE_)" + name2 + "\\b(?!\\s*\\()/g"
-        result = strreplace(result, pat2_bare, "await " + name2 + "()")
-    }
+    @{
+        try {
+            const all_async = Array.isArray(global.ASYNC_BUILTINS) ? global.ASYNC_BUILTINS : Array.from(global.ASYNC_BUILTINS || []);
+            for (const name of all_async) {
+                const pat_with = new RegExp("\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(global\\.)?" + name + "(?=\\s*\\()", "g");
+                result = result.replace(pat_with, (match, p1) => "await " + (p1 || "") + name);
+
+                const pat_bare = new RegExp("\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)(global\\.)?" + name + "\\b(?!\\s*\\()(?!\\s*=)", "g");
+                result = result.replace(pat_bare, (match, p1) => "await " + (p1 || "") + name + "()");
+            }
+
+            const task_names = Object.keys(user_tasks || {});
+            for (const name2 of task_names) {
+                const pat2_with = new RegExp("\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!REFERENCE_)(global\\.)?" + name2 + "(?=\\s*\\()", "g");
+                result = result.replace(pat2_with, (match, p1) => "await " + (p1 || "") + name2);
+
+                const pat2_bare = new RegExp("\\b(?<!-)(?<!await\\s)(?<!task\\s)(?<!fn\\s)(?<!global\\.\\w+\\s*=\\s*)(?<!global\\.vars\\.\\w+\\s*=\\s*)(?<!REFERENCE_)(global\\.)?" + name2 + "\\b(?!\\s*\\()(?!\\s*=)", "g");
+                result = result.replace(pat2_bare, (match, p1) => "await " + (p1 || "") + name2 + "()");
+            }
+        } catch(e) {}
+    @}
     return result
 }
 
@@ -188,7 +197,7 @@ define task transpile_line(raw_line, filename, user_tasks, line_num, state) {
         var restored_line = ol
         @{
             restored_line = ol.replace(/__STR_PLACEHOLDER_(\d+)__/g, (match, idx) => {
-                return state.strings_list[parseInt(idx, 10)].replace(/\$/g, '$$$$');
+                return state.strings_list[parseInt(idx, 10)];
             });
         @}
         if line_num > 0 {
@@ -220,58 +229,71 @@ define task count_braces(str) {
 define task pre_process_line(raw_line, user_tasks) {
     var line = strtrim(raw_line)
 
-    // Strip var / const / let from global variable declarations
-    line = strreplace(line, "/\\b(var|const|let)\\s+\\$/gi", "$")
+    @{
+        try {
+            // Strip var / const / let from global variable declarations ($VAR = ...)
+            line = line.replace(/\b(?:var|const|let)\s+(\$[a-zA-Z_]\w*)/gi, "$1");
+
+            // --- background TASK(...) ---
+            line = line.replace(/\bbackground\s+(\w+)/g, (m, p1) => "NONBLOCKING_" + p1);
+
+            // --- call / call with statement ---
+            line = line.replace(/\bcall\s+([\w$.]+)\s+with\s+(.*?)(?=\s*(?:\/\/|;|$))/gi, (m, p1, p2) => "await " + p1 + "(" + p2 + ")");
+            line = line.replace(/\bNONBLOCKING_call\s+([\w$.]+)\s+with\s+(.*?)(?=\s*(?:\/\/|;|$))/gi, (m, p1, p2) => p1 + "(" + p2 + ")");
+            line = line.replace(/\bcall\s+([\w$.]+)\s*(?=\s*(?:\/\/|;|$))/gi, (m, p1) => "await " + p1 + "()");
+            line = line.replace(/\bNONBLOCKING_call\s+([\w$.]+)\s*(?=\s*(?:\/\/|;|$))/gi, (m, p1) => p1 + "()");
+
+            // --- var → let ---
+            line = line.replace(/\bvar\b/g, "let");
+
+            // --- ref TASK ---
+            line = line.replace(/\bref\s+(\w+)/g, (m, p1) => "REFERENCE_" + p1);
+        } catch(e) {}
+    @}
 
     // --- $VAR → global.vars.VAR ---
     line = replace_globals(line)
 
-    // --- background TASK(...) → TASK(...) without await ---
-    line = strreplace(line, "/\\bbackground\\s+(\\w+)/g", "NON" + "BLOCKING_$1")
-
-    // --- call / call with statement ---
-    line = strreplace(line, "/\\bcall\\s+([\\w$.]+)\\s+with\\s+(.*?)(?=\\s*(?://|;|$))/gi", "await $1($2)")
-    line = strreplace(line, "/\\bNON" + "BLOCKING_call\\s+([\\w$.]+)\\s+with\\s+(.*?)(?=\\s*(?://|;|$))/gi", "$1($2)")
-    line = strreplace(line, "/\\bcall\\s+([\\w$.]+)\\s*(?=\\s*(?://|;|$))/gi", "await $1()")
-    line = strreplace(line, "/\\bNON" + "BLOCKING_call\\s+([\\w$.]+)\\s*(?=\\s*(?://|;|$))/gi", "$1()")
-
-    // --- var → let ---
-    line = strreplace(line, "/\\bvar\\b/g", "let")
-
-    // --- ref TASK → REFERENCE_TASK (stripped after await insertion) ---
-    line = strreplace(line, "/\\bref\\s+(\\w+)/g", "REFE" + "RENCE_$1")
-
     // --- TASK with ARGS → await TASK(ARGS) ---
     var user_task_list = @{ Object.keys(user_tasks) @}
     for tname3 of user_task_list {
-        var with_pat = "/^(\\s*)" + tname3 + "\\s+with\\s+(.*?)(?=\\s*(?:\\/\\/|;|$))/m"
-        line = strreplace(line, with_pat, "$1await " + tname3 + "($2)")
+        @{
+            try {
+                const re_u = new RegExp("\\b(?<!define\\s+task\\s+)(?<!fn\\s+)" + tname3 + "\\s+with\\s+(.*?)(?=\\s*(?:\\/\\/|;|$))", "g");
+                line = line.replace(re_u, (m, p1) => "await " + tname3 + "(" + p1 + ")");
+            } catch(e) {}
+        @}
     }
 
     // --- Builtin with ARGS ---
     var builtins_list = @{ Array.isArray(global.BUILTINS) ? global.BUILTINS : [] @}
     for bname of builtins_list {
-        var with_pat2 = "/^(\\s*)" + bname + "\\s+with\\s+(.*?)(?=\\s*(?:\\/\\/|;|$))/m"
-        if arraycontains(global.ASYNC_BUILTINS, bname) {
-            line = strreplace(line, with_pat2, "$1await " + bname + "($2)")
-        } else {
-            line = strreplace(line, with_pat2, "$1" + bname + "($2)")
-        }
+        @{
+            try {
+                const is_async_b = Array.isArray(global.ASYNC_BUILTINS) ? global.ASYNC_BUILTINS.includes(bname) : false;
+                const re_b = new RegExp("\\b" + bname + "\\s+with\\s+(.*?)(?=\\s*(?:\\/\\/|;|$))", "g");
+                line = line.replace(re_b, (m, p1) => (is_async_b ? "await " : "") + bname + "(" + p1 + ")");
+            } catch(e) {}
+        @}
     }
 
     // --- Insert awaits for all async calls ---
     line = insert_awaits(line, user_tasks)
 
-    // --- Strip NONBLOCKING_ and REFERENCE_ prefixes ---
-    line = strreplace(line, "/NON" + "BLOCKING_/g", "")
-    line = strreplace(line, "/REFE" + "RENCE_/g", "")
+    @{
+        try {
+            // --- Strip NONBLOCKING_ and REFERENCE_ prefixes ---
+            line = line.replace(/NONBLOCKING_/g, "");
+            line = line.replace(/REFERENCE_/g, "");
 
-    // --- as int / as string ---
-    line = strreplace(line, "/\\b(\\S+)\\s+as\\s+int\\b/g", "parseInt($1, 10)")
-    line = strreplace(line, "/\\b(\\S+)\\s+as\\s+string\\b/g", "String($1)")
+            // --- as int / as string ---
+            line = line.replace(/\b(\S+)\s+as\s+int\b/g, (m, p1) => "parseInt(" + p1 + ", 10)");
+            line = line.replace(/\b(\S+)\s+as\s+string\b/g, (m, p1) => "String(" + p1 + ")");
 
-    // --- describe VAR ---
-    line = strreplace(line, "/\\bdescribe\\s+([^,)]+)/g", "(typeof $1 !== 'undefined' ? describe($1) : 'undefined')")
+            // --- describe VAR ---
+            line = line.replace(/\bdescribe\s+([^,)]+)/g, (m, p1) => "(typeof " + p1 + " !== 'undefined' ? describe(" + p1 + ") : 'undefined')");
+        } catch(e) {}
+    @}
 
     return line
 }
@@ -767,10 +789,6 @@ define task transpile(content, filename, user_tasks, runtime_js) {
                 return match;
             }
             const newlines = match.split('\n').length - 1;
-            const has_braces = match.indexOf('{') >= 0 || match.indexOf('}') >= 0;
-            if (newlines === 0 && !has_braces) {
-                return match;
-            }
             const q = match[0];
             const inner = match.slice(1, -1).replace(/\r?\n/g, String.fromCharCode(92) + 'n');
             const safe_str = q + inner + q;
@@ -782,6 +800,7 @@ define task transpile(content, filename, user_tasks, runtime_js) {
     var state = {
         block_stack: [],
         tasks: [],
+        top_level_vars: [],
         on_start_funcs: [],
         on_shutdown_funcs: [],
         on_error_funcs: [],
@@ -830,10 +849,21 @@ define task transpile(content, filename, user_tasks, runtime_js) {
         }
         if result_lines {
             for ol of result_lines {
-                // Top-level awaited statements can't exist in CJS output.
-                // Defer them into the main IIFE so they run correctly.
-                if was_toplevel && match(ol, "/^await /") {
-                    arraypush(deferred_stmts, ol)
+                if was_toplevel {
+                    var decl_m = match(ol, "/^\\s*(?:let|const|var)\\s+([a-zA-Z_]\\w*)/")
+                    if decl_m {
+                        var vname = decl_m[0]
+                        if vname != "express" && vname != "app" && vname != "hooks" && vname != "global" {
+                            if !arraycontains(state.top_level_vars, vname) {
+                                arraypush(state.top_level_vars, vname)
+                            }
+                        }
+                    }
+                    if match(ol, "/\\bawait\\b/") && !match(ol, "/res\\.headersSent|__on_request_hooks/") {
+                        arraypush(deferred_stmts, ol)
+                    } else {
+                        arraypush(output_lines, ol)
+                    }
                 } else {
                     arraypush(output_lines, ol)
                 }
@@ -842,9 +872,12 @@ define task transpile(content, filename, user_tasks, runtime_js) {
         i = state.current_index + 1
     }
 
-    // Export all user tasks to global scope
+    // Export user tasks and top-level variables to global scope
     for exported_task of state.tasks {
         arraypush(output_lines, "global." + exported_task + " = " + exported_task + ";")
+    }
+    for top_var of state.top_level_vars {
+        arraypush(output_lines, "if (typeof " + top_var + " !== 'undefined') global." + top_var + " = " + top_var + ";")
     }
 
     // Register lifecycle hooks
@@ -895,34 +928,45 @@ define task transpile(content, filename, user_tasks, runtime_js) {
         arraypush(output_lines, "}")
     }
 
+    // Module top-level async execution block (executes whenever module is loaded)
+    if len(deferred_stmts) > 0 {
+        arraypush(output_lines, "(async () => {")
+        for ds of deferred_stmts {
+            arraypush(output_lines, "    " + ds)
+        }
+        for top_var2 of state.top_level_vars {
+            arraypush(output_lines, "    if (typeof " + top_var2 + " !== 'undefined') global." + top_var2 + " = " + top_var2 + ";")
+        }
+        arraypush(output_lines, "})().catch(err => {")
+        arraypush(output_lines, "    if (typeof formatRuntimeError === 'function') { formatRuntimeError(err); } else { console.error(err); }")
+        arraypush(output_lines, "    process.exit(1);")
+        arraypush(output_lines, "});")
+    }
+
     // Start server if needed
     if state.server_port != "" {
         arraypush(output_lines, "global.__app_root = process.cwd();")
         arraypush(output_lines, "(global.app || app).listen(" + state.server_port + ", (err) => { if (err) throw err; console.log('Server started on port ' + " + state.server_port + "); });")
     }
 
-    // Entry point runner
+    // Main entry point runner (triggers on_start lifecycle hooks for the main script)
     if state.server_port != "" {
         arraypush(output_lines, "(async () => {")
-        for ds of deferred_stmts {
-            arraypush(output_lines, "    " + ds)
-        }
         arraypush(output_lines, "    const hooks = global.__on_start_hooks || [];")
         arraypush(output_lines, "    for (const hook of hooks) { await hook(); }")
+        arraypush(output_lines, "})().catch(err => {")
+        arraypush(output_lines, "    if (typeof formatRuntimeError === 'function') { formatRuntimeError(err); } else { console.error(err); }")
+        arraypush(output_lines, "    process.exit(1);")
+        arraypush(output_lines, "});")
     } else {
         arraypush(output_lines, "if (require.main === module) {")
         arraypush(output_lines, "    (async () => {")
-        for ds of deferred_stmts {
-            arraypush(output_lines, "        " + ds)
-        }
         arraypush(output_lines, "        const hooks = global.__on_start_hooks || [];")
         arraypush(output_lines, "        for (const hook of hooks) { await hook(); }")
-    }
-    arraypush(output_lines, "    })().catch(err => {")
-    arraypush(output_lines, "        if (typeof formatRuntimeError === 'function') { formatRuntimeError(err); } else { console.error(err); }")
-    arraypush(output_lines, "        process.exit(1);")
-    arraypush(output_lines, "    });")
-    if state.server_port == "" {
+        arraypush(output_lines, "    })().catch(err => {")
+        arraypush(output_lines, "        if (typeof formatRuntimeError === 'function') { formatRuntimeError(err); } else { console.error(err); }")
+        arraypush(output_lines, "        process.exit(1);")
+        arraypush(output_lines, "    });")
         arraypush(output_lines, "}")
     }
 

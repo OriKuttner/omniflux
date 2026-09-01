@@ -189,6 +189,15 @@ OmniFlux is designed for developer velocity, zero compile-time friction, and hig
 - strreplace(str, search, replacement) (also str_replace) -> Replaces occurrences of search (string or regex) with replacement.
 - strupper(str) (also str_upper) -> Converts string to uppercase.
 - strlower(str) (also str_lower) -> Converts string to lowercase.
+- round(x, decimals?) -> Rounds x to nearest integer. If decimals provided, rounds to that many decimal places (e.g. round(3.14159, 2) -> 3.14).
+- ceil(x) -> Rounds x up to the nearest integer.
+- floor(x) -> Rounds x down to the nearest integer.
+- abs(x) -> Returns the absolute value of x.
+- sqrt(x) -> Returns the square root of x.
+- pow(x, y) -> Returns x raised to the power of y.
+- min(x, y) or min(arr) -> Returns the smallest value. Accepts two or more numeric arguments, or a single array.
+- max(x, y) or max(arr) -> Returns the largest value. Accepts two or more numeric arguments, or a single array.
+- random() -> Returns a random float between 0.0 and 1.0. With two integer arguments random(min, max) returns a random integer in that inclusive range.
 - pathjoin(...paths) (also path_join) -> Joins multiple path segments together, normalizing directory separators.
 - pathresolve(base, relative?) (also path_resolve) -> Resolves a relative path into an absolute path.
 - pathdirname(filepath) (also path_dir_name) -> Returns directory portion of a file path.
