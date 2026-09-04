@@ -5563,13 +5563,282 @@ var require_network = __commonJS({
     }
     //! OF_LINE: network.of:179
     //! OF_LINE: network.of:180
-    //! OF_LINE: network.of:181
+    async function http_send_json(res, status = 200, data2 = null) {
+      try {
+        //! OF_LINE: network.of:181
+        //! OF_LINE: network.of:182
+        try {
+          //! OF_LINE: network.of:183
+          const body = typeof data2 === "string" ? data2 : JSON.stringify(data2 !== void 0 ? data2 : null);
+          //! OF_LINE: network.of:184
+          if (typeof res.setHeader === "function") {
+            //! OF_LINE: network.of:185
+            res.setHeader("Content-Type", "application/json; charset=utf-8");
+            //! OF_LINE: network.of:186
+          }
+          //! OF_LINE: network.of:187
+          res.statusCode = status;
+          //! OF_LINE: network.of:188
+          res.end(body);
+          //! OF_LINE: network.of:189
+        } catch (err) {
+          //! OF_LINE: network.of:190
+          throw new Error("http_send_json failed: " + err.message);
+          //! OF_LINE: network.of:191
+        }
+        //! OF_LINE: network.of:192
+        //! OF_LINE: network.of:193
+      } catch (err) {
+        throw err;
+      }
+    }
+    //! OF_LINE: network.of:194
+    //! OF_LINE: network.of:195
+    async function http_send_html(res, status = 200, html = "") {
+      try {
+        //! OF_LINE: network.of:196
+        //! OF_LINE: network.of:197
+        try {
+          //! OF_LINE: network.of:198
+          const content = String(html !== void 0 && html !== null ? html : "");
+          //! OF_LINE: network.of:199
+          if (typeof res.setHeader === "function") {
+            //! OF_LINE: network.of:200
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            //! OF_LINE: network.of:201
+          }
+          //! OF_LINE: network.of:202
+          res.statusCode = status;
+          //! OF_LINE: network.of:203
+          res.end(content);
+          //! OF_LINE: network.of:204
+        } catch (err) {
+          //! OF_LINE: network.of:205
+          throw new Error("http_send_html failed: " + err.message);
+          //! OF_LINE: network.of:206
+        }
+        //! OF_LINE: network.of:207
+        //! OF_LINE: network.of:208
+      } catch (err) {
+        throw err;
+      }
+    }
+    //! OF_LINE: network.of:209
+    //! OF_LINE: network.of:210
+    async function http_redirect(res, target_url) {
+      try {
+        //! OF_LINE: network.of:211
+        //! OF_LINE: network.of:212
+        try {
+          //! OF_LINE: network.of:213
+          if (typeof res.redirect === "function") {
+            //! OF_LINE: network.of:214
+            return res.redirect(target_url);
+            //! OF_LINE: network.of:215
+          }
+          //! OF_LINE: network.of:216
+          if (typeof res.setHeader === "function") {
+            //! OF_LINE: network.of:217
+            res.setHeader("Location", target_url);
+            //! OF_LINE: network.of:218
+          }
+          //! OF_LINE: network.of:219
+          res.statusCode = 302;
+          //! OF_LINE: network.of:220
+          res.end();
+          //! OF_LINE: network.of:221
+        } catch (err) {
+          //! OF_LINE: network.of:222
+          throw new Error("http_redirect failed: " + err.message);
+          //! OF_LINE: network.of:223
+        }
+        //! OF_LINE: network.of:224
+        //! OF_LINE: network.of:225
+      } catch (err) {
+        throw err;
+      }
+    }
+    //! OF_LINE: network.of:226
+    //! OF_LINE: network.of:227
+    async function http_read_body_json(req2) {
+      try {
+        //! OF_LINE: network.of:228
+        //! OF_LINE: network.of:229
+        return new Promise((resolve, reject) => {
+          //! OF_LINE: network.of:230
+          if (req2.body && typeof req2.body === "object" && Object.keys(req2.body).length > 0) {
+            //! OF_LINE: network.of:231
+            return resolve(req2.body);
+            //! OF_LINE: network.of:232
+          }
+          //! OF_LINE: network.of:233
+          let rawData = "";
+          //! OF_LINE: network.of:234
+          req2.on("data", (chunk) => {
+            //! OF_LINE: network.of:235
+            rawData += chunk;
+            //! OF_LINE: network.of:236
+          });
+          //! OF_LINE: network.of:237
+          req2.on("end", () => {
+            //! OF_LINE: network.of:238
+            if (!rawData || rawData.trim() === "") {
+              //! OF_LINE: network.of:239
+              return resolve({});
+              //! OF_LINE: network.of:240
+            }
+            //! OF_LINE: network.of:241
+            try {
+              //! OF_LINE: network.of:242
+              const parsed = JSON.parse(rawData);
+              //! OF_LINE: network.of:243
+              req2.body = parsed;
+              //! OF_LINE: network.of:244
+              resolve(parsed);
+              //! OF_LINE: network.of:245
+            } catch (e) {
+              //! OF_LINE: network.of:246
+              reject(new Error("Failed to parse request body JSON: " + e.message));
+              //! OF_LINE: network.of:247
+            }
+            //! OF_LINE: network.of:248
+          });
+          //! OF_LINE: network.of:249
+          req2.on("error", (err) => reject(err));
+          //! OF_LINE: network.of:250
+        });
+        //! OF_LINE: network.of:251
+        //! OF_LINE: network.of:252
+      } catch (err) {
+        throw err;
+      }
+    }
+    //! OF_LINE: network.of:253
+    //! OF_LINE: network.of:254
+    async function query_param(req2, name) {
+      try {
+        //! OF_LINE: network.of:255
+        //! OF_LINE: network.of:256
+        if (req2.query && req2.query[name] !== void 0) {
+          //! OF_LINE: network.of:257
+          return req2.query[name];
+          //! OF_LINE: network.of:258
+        }
+        //! OF_LINE: network.of:259
+        if (req2.url) {
+          //! OF_LINE: network.of:260
+          try {
+            //! OF_LINE: network.of:261
+            const dummyBase = "http://localhost";
+            //! OF_LINE: network.of:262
+            const parsedUrl = new URL(req2.url, dummyBase);
+            //! OF_LINE: network.of:263
+            const val = parsedUrl.searchParams.get(name);
+            //! OF_LINE: network.of:264
+            if (val !== null) return val;
+            //! OF_LINE: network.of:265
+          } catch (e) {
+          }
+          //! OF_LINE: network.of:266
+        }
+        //! OF_LINE: network.of:267
+        return null;
+        //! OF_LINE: network.of:268
+        //! OF_LINE: network.of:269
+      } catch (err) {
+        throw err;
+      }
+    }
+    //! OF_LINE: network.of:270
+    //! OF_LINE: network.of:271
+    async function sse_handle_connect(req2, res) {
+      try {
+        //! OF_LINE: network.of:272
+        //! OF_LINE: network.of:273
+        if (typeof res.setHeader === "function") {
+          //! OF_LINE: network.of:274
+          res.setHeader("Content-Type", "text/event-stream");
+          //! OF_LINE: network.of:275
+          res.setHeader("Cache-Control", "no-cache");
+          //! OF_LINE: network.of:276
+          res.setHeader("Connection", "keep-alive");
+          //! OF_LINE: network.of:277
+          if (typeof res.flushHeaders === "function") {
+            //! OF_LINE: network.of:278
+            res.flushHeaders();
+            //! OF_LINE: network.of:279
+          }
+          //! OF_LINE: network.of:280
+        }
+        //! OF_LINE: network.of:281
+        res.statusCode = 200;
+        //! OF_LINE: network.of:282
+        //! OF_LINE: network.of:283
+        if (!global.phoneClients) {
+          //! OF_LINE: network.of:284
+          global.phoneClients = [];
+          //! OF_LINE: network.of:285
+        }
+        //! OF_LINE: network.of:286
+        if (!global.phoneClients.includes(res)) {
+          //! OF_LINE: network.of:287
+          global.phoneClients.push(res);
+          //! OF_LINE: network.of:288
+        }
+        //! OF_LINE: network.of:289
+        //! OF_LINE: network.of:290
+        const cleanup = () => {
+          //! OF_LINE: network.of:291
+          if (global.phoneClients) {
+            //! OF_LINE: network.of:292
+            const idx = global.phoneClients.indexOf(res);
+            //! OF_LINE: network.of:293
+            if (idx !== -1) {
+              //! OF_LINE: network.of:294
+              global.phoneClients.splice(idx, 1);
+              //! OF_LINE: network.of:295
+            }
+            //! OF_LINE: network.of:296
+          }
+          //! OF_LINE: network.of:297
+        };
+        //! OF_LINE: network.of:298
+        //! OF_LINE: network.of:299
+        if (typeof req2.on === "function") {
+          //! OF_LINE: network.of:300
+          req2.on("close", cleanup);
+          //! OF_LINE: network.of:301
+        }
+        //! OF_LINE: network.of:302
+        if (typeof res.on === "function") {
+          //! OF_LINE: network.of:303
+          res.on("close", cleanup);
+          //! OF_LINE: network.of:304
+        }
+        //! OF_LINE: network.of:305
+        return res;
+        //! OF_LINE: network.of:306
+        //! OF_LINE: network.of:307
+      } catch (err) {
+        throw err;
+      }
+    }
+    //! OF_LINE: network.of:308
+    //! OF_LINE: network.of:309
+    //! OF_LINE: network.of:310
+    //! OF_LINE: network.of:311
     global.networkget = networkget;
     global.network_get = network_get;
     global.networkpost = networkpost2;
     global.network_post = network_post;
     global.uploadfile = uploadfile;
     global.upload_file = upload_file;
+    global.http_send_json = http_send_json;
+    global.http_send_html = http_send_html;
+    global.http_redirect = http_redirect;
+    global.http_read_body_json = http_read_body_json;
+    global.query_param = query_param;
+    global.sse_handle_connect = sse_handle_connect;
     if (typeof myFetch !== "undefined") global.myFetch = myFetch;
     if (typeof urlObj !== "undefined") global.urlObj = urlObj;
     if (typeof lib !== "undefined") global.lib = lib;
@@ -6247,7 +6516,7 @@ async function detect_missing_includes(source_code, abs_path = "", compiled_map 
     //! OF_LINE: omniflux.of:349
     //! OF_LINE: omniflux.of:350
     //! OF_LINE: omniflux.of:351
-    if (match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file)\\s*(?:\\(|with\\b)/")) {
+    if (match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file|http_send_json|http_send_html|http_redirect|http_read_body_json|query_param|sse_handle_connect)\\s*(?:\\(|with\\b)/")) {
       //! OF_LINE: omniflux.of:352
       let inc_net = false;
       //! OF_LINE: omniflux.of:353

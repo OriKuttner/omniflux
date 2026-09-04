@@ -349,7 +349,7 @@ define task detect_missing_includes(source_code, abs_path = "", compiled_map = n
     }
     
     // Check network
-    if match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file)\\s*(?:\\(|with\\b)/") {
+    if match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file|http_send_json|http_send_html|http_redirect|http_read_body_json|query_param|sse_handle_connect)\\s*(?:\\(|with\\b)/") {
         var inc_net = false
         @{ inc_net = is_already_included("stdlib/network.of"); @}
         if !inc_net {

@@ -178,3 +178,133 @@ define task upload_file(req, dest_dir) {
     return uploadfile(req, dest_dir)
 }
 
+define task http_send_json(res, status = 200, data = null) {
+    @{
+        try {
+            const body = typeof data === 'string' ? data : JSON.stringify(data !== undefined ? data : null);
+            if (typeof res.setHeader === 'function') {
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            }
+            res.statusCode = status;
+            res.end(body);
+        } catch (err) {
+            throw new Error("http_send_json failed: " + err.message);
+        }
+    @}
+}
+
+define task http_send_html(res, status = 200, html = "") {
+    @{
+        try {
+            const content = String(html !== undefined && html !== null ? html : '');
+            if (typeof res.setHeader === 'function') {
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            }
+            res.statusCode = status;
+            res.end(content);
+        } catch (err) {
+            throw new Error("http_send_html failed: " + err.message);
+        }
+    @}
+}
+
+define task http_redirect(res, target_url) {
+    @{
+        try {
+            if (typeof res.redirect === 'function') {
+                return res.redirect(target_url);
+            }
+            if (typeof res.setHeader === 'function') {
+                res.setHeader('Location', target_url);
+            }
+            res.statusCode = 302;
+            res.end();
+        } catch (err) {
+            throw new Error("http_redirect failed: " + err.message);
+        }
+    @}
+}
+
+define task http_read_body_json(req) {
+    @{
+        return new Promise((resolve, reject) => {
+            if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+                return resolve(req.body);
+            }
+            let rawData = '';
+            req.on('data', chunk => {
+                rawData += chunk;
+            });
+            req.on('end', () => {
+                if (!rawData || rawData.trim() === '') {
+                    return resolve({});
+                }
+                try {
+                    const parsed = JSON.parse(rawData);
+                    req.body = parsed;
+                    resolve(parsed);
+                } catch (e) {
+                    reject(new Error("Failed to parse request body JSON: " + e.message));
+                }
+            });
+            req.on('error', err => reject(err));
+        });
+    @}
+}
+
+define task query_param(req, name) {
+    @{
+        if (req.query && req.query[name] !== undefined) {
+            return req.query[name];
+        }
+        if (req.url) {
+            try {
+                const dummyBase = 'http://localhost';
+                const parsedUrl = new URL(req.url, dummyBase);
+                const val = parsedUrl.searchParams.get(name);
+                if (val !== null) return val;
+            } catch (e) {}
+        }
+        return null;
+    @}
+}
+
+define task sse_handle_connect(req, res) {
+    @{
+        if (typeof res.setHeader === 'function') {
+            res.setHeader('Content-Type', 'text/event-stream');
+            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('Connection', 'keep-alive');
+            if (typeof res.flushHeaders === 'function') {
+                res.flushHeaders();
+            }
+        }
+        res.statusCode = 200;
+
+        if (!global.phoneClients) {
+            global.phoneClients = [];
+        }
+        if (!global.phoneClients.includes(res)) {
+            global.phoneClients.push(res);
+        }
+
+        const cleanup = () => {
+            if (global.phoneClients) {
+                const idx = global.phoneClients.indexOf(res);
+                if (idx !== -1) {
+                    global.phoneClients.splice(idx, 1);
+                }
+            }
+        };
+
+        if (typeof req.on === 'function') {
+            req.on('close', cleanup);
+        }
+        if (typeof res.on === 'function') {
+            res.on('close', cleanup);
+        }
+        return res;
+    @}
+}
+
+

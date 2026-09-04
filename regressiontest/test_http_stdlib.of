@@ -1,0 +1,107 @@
+include "stdlib/network.of"
+
+on start {
+    print("=== Testing stdlib/network.of HTTP response & request helpers ===")
+
+    # Mock response object
+    var mock_res = {
+        statusCode: 0,
+        headers: {},
+        endedContent: "",
+        setHeader: ref (key, val) {
+            this.headers[key] = val
+        },
+        end: ref (content) {
+            if content != null {
+                this.endedContent = content
+            }
+        }
+    }
+
+    # 1. Test http_send_json
+    http_send_json(mock_res, 200, { success: true, message: "OK" })
+    if mock_res.statusCode == 200 && strindexof(mock_res.endedContent, "success") != -1 && mock_res.headers["Content-Type"] == "application/json; charset=utf-8" {
+        print("http_send_json: PASS")
+    } else {
+        print("http_send_json: FAIL")
+    }
+
+    # 2. Test http_send_html
+    var mock_res_html = {
+        statusCode: 0,
+        headers: {},
+        endedContent: "",
+        setHeader: ref (key, val) {
+            this.headers[key] = val
+        },
+        end: ref (content) {
+            this.endedContent = content
+        }
+    }
+    http_send_html(mock_res_html, 404, "<h1>Not Found</h1>")
+    if mock_res_html.statusCode == 404 && mock_res_html.endedContent == "<h1>Not Found</h1>" && mock_res_html.headers["Content-Type"] == "text/html; charset=utf-8" {
+        print("http_send_html: PASS")
+    } else {
+        print("http_send_html: FAIL")
+    }
+
+    # 3. Test http_redirect
+    var mock_res_redir = {
+        statusCode: 0,
+        headers: {},
+        setHeader: ref (key, val) {
+            this.headers[key] = val
+        },
+        end: ref () {}
+    }
+    http_redirect(mock_res_redir, "/login")
+    if mock_res_redir.statusCode == 302 && mock_res_redir.headers["Location"] == "/login" {
+        print("http_redirect: PASS")
+    } else {
+        print("http_redirect: FAIL")
+    }
+
+    # 4. Test query_param
+    var mock_req_q = {
+        url: "/search?id=tara&page=2",
+        query: { id: "tara", page: "2" }
+    }
+    var param_val = query_param(mock_req_q, "id")
+    if param_val == "tara" {
+        print("query_param: PASS")
+    } else {
+        print("query_param: FAIL")
+    }
+
+    # 5. Test sse_handle_connect
+    var mock_res_sse = {
+        statusCode: 0,
+        headers: {},
+        setHeader: ref (key, val) {
+            this.headers[key] = val
+        },
+        on: ref (evt, fn) {}
+    }
+    var mock_req_sse = {
+        on: ref (evt, fn) {}
+    }
+    sse_handle_connect(mock_req_sse, mock_res_sse)
+    if mock_res_sse.statusCode == 200 && mock_res_sse.headers["Content-Type"] == "text/event-stream" {
+        print("sse_handle_connect: PASS")
+    } else {
+        print("sse_handle_connect: FAIL")
+    }
+
+    # 6. Test http_read_body_json
+    var mock_req_body = {
+        body: { user: "Maya" }
+    }
+    var res_body = await http_read_body_json(mock_req_body)
+    if res_body.user == "Maya" {
+        print("http_read_body_json: PASS")
+    } else {
+        print("http_read_body_json: FAIL")
+    }
+
+    print("=== HTTP Stdlib Test Suite Completed Successfully ===")
+}

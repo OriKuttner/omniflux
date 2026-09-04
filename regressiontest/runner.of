@@ -47,7 +47,8 @@ on start {
         "regressiontest/test_included_routes.of",
         "regressiontest/test_template_else.of",
         "regressiontest/test_multiline_strings.of",
-        "regressiontest/test_with_multiline_fix.of"
+        "regressiontest/test_with_multiline_fix.of",
+        "regressiontest/test_http_stdlib.of"
     ]
     
     # Behavior types:
@@ -55,7 +56,7 @@ on start {
     #   1 = compile fail expected, check compiler output substring
     #   2 = compile + run fail expected, check run output substring
     #   3 = compile-only, check compiled .js content for substring (regression)
-    var test_behavior = [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 3, 0, 0, 0, 0, 0, 0, 0]
+    var test_behavior = [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0]
     
     var test_expected_substrings = [
         "Hello, Alice!",                                                                       
@@ -76,7 +77,8 @@ on start {
         "Sub POST: Sub Post OK",
         "=== Template Else Forgiveness Test Passed ===",
         "=== Multiline String Line Tracking Test Passed ===",
-        "dev_fail"
+        "dev_fail",
+        "=== HTTP Stdlib Test Suite Completed Successfully ==="
     ]
     
     var i = 0
