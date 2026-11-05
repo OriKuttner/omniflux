@@ -945,10 +945,18 @@ on start {
 ```
 
 ### 7.2 Network Library (`stdlib/network.of`)
-Provides tasks for sending HTTP requests and talking to public APIs:
-* `networkget(url)`: Performs an HTTP GET request to the specified URL. Automatically parses and returns JSON if the response is JSON, otherwise returns plain text.
+*For detailed guide and examples, see the dedicated [Network Library Documentation](file:///home/ori/work/omniflux/Documentation/NetworkLibrary.md).*
+
+Provides tasks for sending HTTP requests, handling HTTP responses, parsing URL parameters, and handling Server-Sent Events (SSE):
+* `networkget(url)`: Performs an outbound HTTP GET request to the target URL. Automatically parses the returned server response body as a JSON object if it is valid JSON, otherwise returns the raw text response.
 * `networkpost(url, data)`: Performs an HTTP POST request to the specified URL, sending the data payload (either an object or a raw string).
 * `uploadfile(req, dest_dir)`: Parses a multipart/form-data request, saving uploaded files to `dest_dir` with unique filenames, and populates `req.files` (metadata array), `req.file` (shortcut to first file), and `req.body` (text fields).
+* `http_send_json(res, status, data)`: Sets `Content-Type: application/json; charset=utf-8`, sets status code (`status`), stringifies `data`, and ends response `res.end()`.
+* `http_send_html(res, status, html)`: Sets `Content-Type: text/html; charset=utf-8`, sets status code (`status`), and sends HTML content in `res.end()`.
+* `http_redirect(res, target_url)`: Sets `Location: target_url` header and sends HTTP status 302 Found redirect.
+* `http_read_body_json(req)`: Asynchronously reads stream chunks from POST request `req` and parses JSON payload into an object if not already parsed.
+* `query_param(req, name)`: Extracts a URL search query parameter value by `name` from `req.query` or parses `req.url`.
+* `sse_handle_connect(req, res)`: Sets Server-Sent Events (SSE) headers (`text/event-stream`, `no-cache`, `keep-alive`), registers `res` in `global.phoneClients` for real-time broadcasting, and handles client disconnect cleanup.
 * `encodeurl(str)` (alias `encode_url`): Encodes a string to a URI-encoded format (converts spaces, special characters, and non-ASCII characters).
 * `decodeurl(str)` (alias `decode_url`): Decodes a URI-encoded string back to its original UTF-8 representation.
 ```omniflux
@@ -957,10 +965,14 @@ include "stdlib/network.of"
 POST "/upload" (req, res) {
     var ok = uploadfile(req, scriptdir() + "/uploads")
     if ok {
-        respond json { "success": true, "files": req.files }
+        http_send_json(res, 200, { "success": true, "files": req.files })
     } else {
-        respond status 500 and json { "success": false }
+        http_send_json(res, 500, { "success": false })
     }
+}
+
+GET "/events" (req, res) {
+    sse_handle_connect(req, res)
 }
 ```
 

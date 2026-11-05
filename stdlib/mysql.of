@@ -38,6 +38,12 @@ define task mysqlconnect(config) {
                     port: config.port || 3306,
                     connectionLimit: config.connectionLimit || config.connection_limit || 10
                 };
+                const sp = config.socketPath || config.socket_path || config.socketpath;
+                if (sp) {
+                    options.socketPath = sp;
+                    delete options.host;
+                    delete options.port;
+                }
             }
             global.__mysql_pool = mysql.createPool(options);
             return true;

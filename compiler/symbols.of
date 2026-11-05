@@ -55,6 +55,8 @@ var BUILTINS = [
     "networkget", "network_get",
     "networkpost", "network_post",
     "uploadfile", "upload_file",
+    "http_send_json", "http_send_html", "http_redirect",
+    "http_read_body_json", "query_param", "sse_handle_connect",
     "encodeurl", "encode_url",
     "decodeurl", "decode_url",
     // Template

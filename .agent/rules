@@ -219,7 +219,7 @@ OmniFlux is designed for developer velocity, zero compile-time friction, and hig
 
 ### Standard Libraries:
 - stdlib/datetime.of: Date & Time helpers (datetime_now, datetime_format, datetimeparse, datetime_parse).
-- stdlib/network.of: HTTP/Network helpers (networkget, networkpost).
+- stdlib/network.of: HTTP/Network helpers (networkget, networkpost, uploadfile, http_send_json, http_send_html, http_redirect, http_read_body_json, query_param, sse_handle_connect).
 - stdlib/system.of: System command helpers (system, exec, spawn, pterminate, pwait, pstatus).
 - stdlib/encrypt.of: Cryptography and encoding helpers (encrypt, decrypt, base64_encode/base64encode/encodebase64, base64_decode/base64decode/decodebase64).
 - stdlib/mysql.of: Native MySQL database integration (mysqlconnect, mysqlquery, mysqlclose).

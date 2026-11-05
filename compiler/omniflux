@@ -2,11 +2,7 @@
 const path=require('path');const globalPaths=['/usr/local/share/omniflux/node_modules','/usr/local/lib/node_modules',process.env.HOME+'/.nvm/versions/node/'+process.version+'/lib/node_modules'];process.env.NODE_PATH=globalPaths.join(path.delimiter)+(process.env.NODE_PATH?path.delimiter+process.env.NODE_PATH:'');require('module').Module._initPaths();
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
-  try {
-    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  } catch (e) {
-    throw mod = 0, e;
-  }
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
 // .omniflux_cache/runtime.js
@@ -107,7 +103,8 @@ ${errData.stack}`;
       const currentLevel = levels[levelName.toLowerCase()] !== void 0 ? levels[levelName.toLowerCase()] : 2;
       const configLevelName = process.env.LOG_LEVEL || "info";
       const configLevel = levels[configLevelName.toLowerCase()] !== void 0 ? levels[configLevelName.toLowerCase()] : 1;
-      if (currentLevel < configLevel) return;
+      if (currentLevel < configLevel)
+        return;
       const logFormat = process.env.LOG_FORMAT || (process.stdout.isTTY ? "text" : "json");
       const logFile = process.env.LOG_FILE || null;
       const consoleOutput = formatLog(levelName, message, context, logFormat === "text" && process.stdout.isTTY);
@@ -167,8 +164,10 @@ ${errData.stack}`;
         return util.format(format, ...args2);
       }
       let formatted = format.replace(/%(?<flags>[+-]?)(?<width>0?\d*)(?:\.(?<precision>\d+))?(?<type>[asdijf%])/g, (match3, flags, widthStr, precisionStr, type) => {
-        if (type === "%") return "%";
-        if (argIndex >= args2.length) return match3;
+        if (type === "%")
+          return "%";
+        if (argIndex >= args2.length)
+          return match3;
         const val = args2[argIndex++];
         let padChar = " ";
         let width = 0;
@@ -185,14 +184,16 @@ ${errData.stack}`;
         let result = "";
         if (type === "d" || type === "i") {
           let intVal = parseInt(val, 10);
-          if (isNaN(intVal)) intVal = 0;
+          if (isNaN(intVal))
+            intVal = 0;
           result = intVal.toString();
           if (precision >= 0) {
             result = result.padStart(precision, "0");
           }
         } else if (type === "f") {
           let floatVal = parseFloat(val);
-          if (isNaN(floatVal)) floatVal = 0;
+          if (isNaN(floatVal))
+            floatVal = 0;
           if (precision >= 0) {
             result = floatVal.toFixed(precision);
           } else {
@@ -208,7 +209,8 @@ ${errData.stack}`;
         } else {
           result = String(val);
         }
-        if (result === void 0) result = "undefined";
+        if (result === void 0)
+          result = "undefined";
         if (result.length < width) {
           const padLen = width - result.length;
           const padding = padChar.repeat(padLen);
@@ -333,7 +335,8 @@ ${errData.stack}`;
       };
     }
     function dircreate2(path2) {
-      if (typeof path2 !== "string") throw new Error("Directory path must be a string");
+      if (typeof path2 !== "string")
+        throw new Error("Directory path must be a string");
       fs.mkdirSync(path2, { recursive: true });
     }
     function scriptdir2() {
@@ -341,20 +344,24 @@ ${errData.stack}`;
       return require.main && require.main.filename ? path2.dirname(require.main.filename) : __dirname;
     }
     function setenv(name, value) {
-      if (typeof name !== "string") throw new Error("Environment variable name must be a string");
+      if (typeof name !== "string")
+        throw new Error("Environment variable name must be a string");
       process.env[name] = value !== void 0 ? String(value) : "";
     }
     function getenv2(name) {
-      if (typeof name !== "string") throw new Error("Environment variable name must be a string");
+      if (typeof name !== "string")
+        throw new Error("Environment variable name must be a string");
       return process.env[name] !== void 0 ? process.env[name] : null;
     }
     function sha256(text) {
-      if (typeof text !== "string") throw new Error("Input to sha256 must be a string");
+      if (typeof text !== "string")
+        throw new Error("Input to sha256 must be a string");
       const crypto = require("crypto");
       return crypto.createHash("sha256").update(text).digest("hex");
     }
     function getcookie(req2, name) {
-      if (!req2 || !req2.headers || !req2.headers.cookie) return null;
+      if (!req2 || !req2.headers || !req2.headers.cookie)
+        return null;
       const cookies = req2.headers.cookie.split(";");
       for (let c of cookies) {
         const parts = c.split("=");
@@ -379,7 +386,8 @@ ${errData.stack}`;
     var cachedDb = null;
     var cachedDbMtime = 0;
     function dbsetfile(path2) {
-      if (typeof path2 !== "string") throw new Error("Database file path must be a string");
+      if (typeof path2 !== "string")
+        throw new Error("Database file path must be a string");
       global.__db_file_path = path2;
       dbFilePath = path2;
       cachedDb = null;
@@ -419,8 +427,10 @@ ${errData.stack}`;
       }
     }
     function dbinsert(collection, doc) {
-      if (typeof collection !== "string") throw new Error("Collection name must be a string");
-      if (!doc || typeof doc !== "object") throw new Error("Document must be an object");
+      if (typeof collection !== "string")
+        throw new Error("Collection name must be a string");
+      if (!doc || typeof doc !== "object")
+        throw new Error("Document must be an object");
       const db = loadDb();
       if (!db[collection]) {
         db[collection] = [];
@@ -434,7 +444,8 @@ ${errData.stack}`;
       return newDoc;
     }
     function dbselect(collection, filter) {
-      if (typeof collection !== "string") throw new Error("Collection name must be a string");
+      if (typeof collection !== "string")
+        throw new Error("Collection name must be a string");
       const db = loadDb();
       const list = db[collection] || [];
       if (!filter || typeof filter !== "object" || Object.keys(filter).length === 0) {
@@ -450,8 +461,10 @@ ${errData.stack}`;
       }).map((d) => ({ ...d }));
     }
     function dbupdate(collection, filter, update) {
-      if (typeof collection !== "string") throw new Error("Collection name must be a string");
-      if (!update || typeof update !== "object") throw new Error("Update payload must be an object");
+      if (typeof collection !== "string")
+        throw new Error("Collection name must be a string");
+      if (!update || typeof update !== "object")
+        throw new Error("Update payload must be an object");
       const db = loadDb();
       const list = db[collection] || [];
       let count = 0;
@@ -478,7 +491,8 @@ ${errData.stack}`;
       return count;
     }
     function dbdelete(collection, filter) {
-      if (typeof collection !== "string") throw new Error("Collection name must be a string");
+      if (typeof collection !== "string")
+        throw new Error("Collection name must be a string");
       const db = loadDb();
       const list = db[collection] || [];
       let count = 0;
@@ -530,7 +544,8 @@ ${errData.stack}`;
     async function cacheget(key) {
       const client = await getRedisClient();
       const val = await client.get(key);
-      if (!val) return null;
+      if (!val)
+        return null;
       try {
         return JSON.parse(val);
       } catch (e) {
@@ -538,9 +553,12 @@ ${errData.stack}`;
       }
     }
     function describe2(val) {
-      if (val === null) return "null";
-      if (val === void 0) return "undefined";
-      if (Array.isArray(val)) return "array";
+      if (val === null)
+        return "null";
+      if (val === void 0)
+        return "undefined";
+      if (Array.isArray(val))
+        return "array";
       return typeof val;
     }
     global.describe = describe2;
@@ -562,7 +580,8 @@ ${errData.stack}`;
     }
     global.jsonencode = jsonencode2;
     function len2(val) {
-      if (val === null || val === void 0) return 0;
+      if (val === null || val === void 0)
+        return 0;
       return val.length || 0;
     }
     function keys(obj) {
@@ -590,8 +609,10 @@ ${errData.stack}`;
       return null;
     }
     function strsplit2(str, sep) {
-      if (typeof str !== "string") return [];
-      if (sep === void 0) return [str];
+      if (typeof str !== "string")
+        return [];
+      if (sep === void 0)
+        return [str];
       const regexObj = toRegExp(sep);
       if (regexObj) {
         return str.split(regexObj);
@@ -599,11 +620,14 @@ ${errData.stack}`;
       return str.split(sep);
     }
     function match2(str, regex) {
-      if (str === null || str === void 0) return false;
+      if (str === null || str === void 0)
+        return false;
       const regexObj = toRegExp(regex);
-      if (!regexObj) return false;
+      if (!regexObj)
+        return false;
       const res = String(str).match(regexObj);
-      if (!res) return false;
+      if (!res)
+        return false;
       if (res.length > 1) {
         return res.slice(1);
       }
@@ -611,8 +635,10 @@ ${errData.stack}`;
     }
     function strtrim2(str, side = "both") {
       const s = String(str || "");
-      if (side === "left") return s.trimStart();
-      if (side === "right") return s.trimEnd();
+      if (side === "left")
+        return s.trimStart();
+      if (side === "right")
+        return s.trimEnd();
       return s.trim();
     }
     function strsub2(str, start, length) {
@@ -633,7 +659,8 @@ ${errData.stack}`;
     function strrepeat(str, n) {
       const s = String(str || "");
       const count = parseInt(n, 10);
-      if (isNaN(count) || count <= 0) return "";
+      if (isNaN(count) || count <= 0)
+        return "";
       return s.repeat(count);
     }
     function strreplace2(str, search, replacement) {
@@ -659,7 +686,8 @@ ${errData.stack}`;
     }
     function round(x, decimals) {
       const n = Number(x);
-      if (decimals === void 0 || decimals === null) return Math.round(n);
+      if (decimals === void 0 || decimals === null)
+        return Math.round(n);
       const factor = Math.pow(10, parseInt(decimals, 10));
       return Math.round(n * factor) / factor;
     }
@@ -679,15 +707,18 @@ ${errData.stack}`;
       return Math.pow(Number(x), Number(y));
     }
     function min(...args2) {
-      if (args2.length === 1 && Array.isArray(args2[0])) return Math.min(...args2[0]);
+      if (args2.length === 1 && Array.isArray(args2[0]))
+        return Math.min(...args2[0]);
       return Math.min(...args2.map(Number));
     }
     function max(...args2) {
-      if (args2.length === 1 && Array.isArray(args2[0])) return Math.max(...args2[0]);
+      if (args2.length === 1 && Array.isArray(args2[0]))
+        return Math.max(...args2[0]);
       return Math.max(...args2.map(Number));
     }
     function random(minVal, maxVal) {
-      if (minVal === void 0) return Math.random();
+      if (minVal === void 0)
+        return Math.random();
       const lo = Number(minVal);
       const hi = Number(maxVal);
       return Math.floor(Math.random() * (hi - lo + 1)) + lo;
@@ -757,11 +788,13 @@ ${errData.stack}`;
       process.exit(parseInt(code, 10) || 0);
     }
     function arrayreverse(arr) {
-      if (!Array.isArray(arr)) return [];
+      if (!Array.isArray(arr))
+        return [];
       return [...arr].reverse();
     }
     async function asyncMergeSort(arr, compareFn) {
-      if (arr.length <= 1) return arr;
+      if (arr.length <= 1)
+        return arr;
       const mid = Math.floor(arr.length / 2);
       const left = arr.slice(0, mid);
       const right = arr.slice(mid);
@@ -787,7 +820,8 @@ ${errData.stack}`;
       return result.concat(left.slice(l)).concat(right.slice(r));
     }
     async function arraysort(arr, compareFn) {
-      if (!Array.isArray(arr)) return [];
+      if (!Array.isArray(arr))
+        return [];
       if (typeof compareFn === "function") {
         const temp = [...arr];
         return await asyncMergeSort(temp, compareFn);
@@ -795,8 +829,10 @@ ${errData.stack}`;
       return [...arr].sort();
     }
     async function arraymap(arr, task) {
-      if (!Array.isArray(arr)) return [];
-      if (typeof task !== "function") return [...arr];
+      if (!Array.isArray(arr))
+        return [];
+      if (typeof task !== "function")
+        return [...arr];
       const results = [];
       for (let i = 0; i < arr.length; i++) {
         results.push(await task(arr[i], i, arr));
@@ -804,8 +840,10 @@ ${errData.stack}`;
       return results;
     }
     async function arrayfilter(arr, task) {
-      if (!Array.isArray(arr)) return [];
-      if (typeof task !== "function") return [...arr];
+      if (!Array.isArray(arr))
+        return [];
+      if (typeof task !== "function")
+        return [...arr];
       const results = [];
       for (let i = 0; i < arr.length; i++) {
         if (await task(arr[i], i, arr)) {
@@ -815,12 +853,15 @@ ${errData.stack}`;
       return results;
     }
     function arrayshift(arr) {
-      if (!Array.isArray(arr)) return null;
+      if (!Array.isArray(arr))
+        return null;
       return arr.shift();
     }
     async function arrayfind(arr, task) {
-      if (!Array.isArray(arr)) return null;
-      if (typeof task !== "function") return null;
+      if (!Array.isArray(arr))
+        return null;
+      if (typeof task !== "function")
+        return null;
       for (let i = 0; i < arr.length; i++) {
         if (await task(arr[i], i, arr)) {
           return arr[i];
@@ -874,7 +915,8 @@ ${errData.stack}`;
       return day;
     }
     function template(source, context = {}) {
-      if (typeof source !== "string") return "";
+      if (typeof source !== "string")
+        return "";
       const appRoot = typeof global !== "undefined" && global.__app_root ? global.__app_root : process.cwd();
       const resolvePath = (p) => path.isAbsolute(p) ? p : path.resolve(appRoot, p);
       let html = source;
@@ -962,7 +1004,8 @@ document.addEventListener('click', async (e) => {
         jsCode += "with(global.vars || {}) {\n";
         jsCode += "with(context || {}) {\n";
         for (let part of parts) {
-          if (!part) continue;
+          if (!part)
+            continue;
           if (part.startsWith("@if")) {
             const cond = part.match(/@if\s*\((.*?)\)\s*\{/)[1];
             jsCode += `if (${cond}) {
@@ -1220,7 +1263,8 @@ document.addEventListener('click', async (e) => {
     function formatRuntimeError2(err, label = "OmniFlux Runtime Error") {
       console.error("\n\x1B[1m\x1B[31m" + label + ":\x1B[0m");
       console.error("\x1B[33m" + (err ? err.message : "") + "\x1B[0m");
-      if (err && err.stack) console.error(err.stack);
+      if (err && err.stack)
+        console.error(err.stack);
       const info = errorinfo(err);
       if (info && info.file && info.line) {
         console.error("\x1B[1m\x1B[32mAt: " + info.file + ":" + info.line + "\x1B[0m");
@@ -1400,319 +1444,329 @@ var require_symbols = __commonJS({
       "uploadfile",
       "upload_file",
       //! OF_LINE: symbols.of:57
+      "http_send_json",
+      "http_send_html",
+      "http_redirect",
+      //! OF_LINE: symbols.of:58
+      "http_read_body_json",
+      "query_param",
+      "sse_handle_connect",
+      //! OF_LINE: symbols.of:59
       "encodeurl",
       "encode_url",
-      //! OF_LINE: symbols.of:58
+      //! OF_LINE: symbols.of:60
       "decodeurl",
       "decode_url",
-      //! OF_LINE: symbols.of:59
-      //! OF_LINE: symbols.of:60
-      "template",
       //! OF_LINE: symbols.of:61
       //! OF_LINE: symbols.of:62
-      "len",
+      "template",
       //! OF_LINE: symbols.of:63
-      "keys",
       //! OF_LINE: symbols.of:64
+      "len",
+      //! OF_LINE: symbols.of:65
+      "keys",
+      //! OF_LINE: symbols.of:66
       "errorinfo",
       "error_info",
-      //! OF_LINE: symbols.of:65
+      //! OF_LINE: symbols.of:67
       "match",
-      //! OF_LINE: symbols.of:66
+      //! OF_LINE: symbols.of:68
       "strsplit",
       "str_split",
-      //! OF_LINE: symbols.of:67
+      //! OF_LINE: symbols.of:69
       "strtrim",
       "str_trim",
-      //! OF_LINE: symbols.of:68
+      //! OF_LINE: symbols.of:70
       "strsub",
       "str_sub",
-      //! OF_LINE: symbols.of:69
+      //! OF_LINE: symbols.of:71
       "strindexof",
       "str_index_of",
-      //! OF_LINE: symbols.of:70
+      //! OF_LINE: symbols.of:72
       "strlastindexof",
       "str_last_index_of",
-      //! OF_LINE: symbols.of:71
+      //! OF_LINE: symbols.of:73
       "strrepeat",
       "str_repeat",
-      //! OF_LINE: symbols.of:72
+      //! OF_LINE: symbols.of:74
       "strreplace",
       "str_replace",
-      //! OF_LINE: symbols.of:73
+      //! OF_LINE: symbols.of:75
       "strupper",
       "str_upper",
-      //! OF_LINE: symbols.of:74
+      //! OF_LINE: symbols.of:76
       "strlower",
       "str_lower",
-      //! OF_LINE: symbols.of:75
-      //! OF_LINE: symbols.of:76
+      //! OF_LINE: symbols.of:77
+      //! OF_LINE: symbols.of:78
       "arraypush",
       "array_push",
-      //! OF_LINE: symbols.of:77
+      //! OF_LINE: symbols.of:79
       "arrayunshift",
       "array_unshift",
-      //! OF_LINE: symbols.of:78
+      //! OF_LINE: symbols.of:80
       "arraypop",
       "array_pop",
-      //! OF_LINE: symbols.of:79
+      //! OF_LINE: symbols.of:81
       "arrayshift",
       "array_shift",
-      //! OF_LINE: symbols.of:80
+      //! OF_LINE: symbols.of:82
       "arraycontains",
       "array_contains",
-      //! OF_LINE: symbols.of:81
+      //! OF_LINE: symbols.of:83
       "arrayjoin",
       "array_join",
-      //! OF_LINE: symbols.of:82
+      //! OF_LINE: symbols.of:84
       "arrayslice",
       "array_slice",
-      //! OF_LINE: symbols.of:83
+      //! OF_LINE: symbols.of:85
       "arrayreverse",
       "array_reverse",
-      //! OF_LINE: symbols.of:84
+      //! OF_LINE: symbols.of:86
       "arraysort",
       "array_sort",
-      //! OF_LINE: symbols.of:85
+      //! OF_LINE: symbols.of:87
       "arraymap",
       "array_map",
-      //! OF_LINE: symbols.of:86
+      //! OF_LINE: symbols.of:88
       "arrayfilter",
       "array_filter",
-      //! OF_LINE: symbols.of:87
+      //! OF_LINE: symbols.of:89
       "arrayfind",
       "array_find",
-      //! OF_LINE: symbols.of:88
-      //! OF_LINE: symbols.of:89
+      //! OF_LINE: symbols.of:90
+      //! OF_LINE: symbols.of:91
       "pathjoin",
       "path_join",
-      //! OF_LINE: symbols.of:90
+      //! OF_LINE: symbols.of:92
       "pathresolve",
       "path_resolve",
-      //! OF_LINE: symbols.of:91
+      //! OF_LINE: symbols.of:93
       "pathdirname",
       "path_dir_name",
-      //! OF_LINE: symbols.of:92
+      //! OF_LINE: symbols.of:94
       "pathbasename",
       "path_base_name",
-      //! OF_LINE: symbols.of:93
+      //! OF_LINE: symbols.of:95
       "pathextension",
       "path_extension",
-      //! OF_LINE: symbols.of:94
+      //! OF_LINE: symbols.of:96
       "pathisabsolute",
       "path_is_absolute",
-      //! OF_LINE: symbols.of:95
-      //! OF_LINE: symbols.of:96
+      //! OF_LINE: symbols.of:97
+      //! OF_LINE: symbols.of:98
       "time",
       "microtime",
       "micro_time",
-      //! OF_LINE: symbols.of:97
+      //! OF_LINE: symbols.of:99
       "dateyear",
       "date_year",
-      //! OF_LINE: symbols.of:98
+      //! OF_LINE: symbols.of:100
       "datemonth",
       "date_month",
-      //! OF_LINE: symbols.of:99
+      //! OF_LINE: symbols.of:101
       "dateday",
       "date_day",
-      //! OF_LINE: symbols.of:100
+      //! OF_LINE: symbols.of:102
       "datehour",
       "date_hour",
-      //! OF_LINE: symbols.of:101
+      //! OF_LINE: symbols.of:103
       "dateminute",
       "date_minute",
-      //! OF_LINE: symbols.of:102
+      //! OF_LINE: symbols.of:104
       "datesecond",
       "date_second",
-      //! OF_LINE: symbols.of:103
+      //! OF_LINE: symbols.of:105
       "dateweekday",
       "date_weekday",
-      //! OF_LINE: symbols.of:104
-      //! OF_LINE: symbols.of:105
-      "describe",
       //! OF_LINE: symbols.of:106
       //! OF_LINE: symbols.of:107
+      "describe",
+      //! OF_LINE: symbols.of:108
+      //! OF_LINE: symbols.of:109
       "jsonparse",
       "json_parse",
-      //! OF_LINE: symbols.of:108
+      //! OF_LINE: symbols.of:110
       "jsondecode",
       "json_decode",
-      //! OF_LINE: symbols.of:109
+      //! OF_LINE: symbols.of:111
       "jsonencode",
       "json_encode",
-      //! OF_LINE: symbols.of:110
-      //! OF_LINE: symbols.of:111
+      //! OF_LINE: symbols.of:112
+      //! OF_LINE: symbols.of:113
       "args",
       "global",
       "console",
       "require",
       "module",
       "process",
-      //! OF_LINE: symbols.of:112
+      //! OF_LINE: symbols.of:114
       "Math",
       "JSON",
       "Array",
       "Object",
       "String",
       "Number",
-      //! OF_LINE: symbols.of:113
+      //! OF_LINE: symbols.of:115
       "Boolean",
       "Error",
       "setTimeout",
       "setInterval",
-      //! OF_LINE: symbols.of:114
+      //! OF_LINE: symbols.of:116
       "clearTimeout",
       "clearInterval",
       "NaN"
-      //! OF_LINE: symbols.of:115
+      //! OF_LINE: symbols.of:117
     ];
-    //! OF_LINE: symbols.of:116
-    //! OF_LINE: symbols.of:117
     //! OF_LINE: symbols.of:118
     //! OF_LINE: symbols.of:119
+    //! OF_LINE: symbols.of:120
+    //! OF_LINE: symbols.of:121
     var ASYNC_BUILTINS = [
-      //! OF_LINE: symbols.of:120
+      //! OF_LINE: symbols.of:122
       "input",
-      //! OF_LINE: symbols.of:121
+      //! OF_LINE: symbols.of:123
       "system",
       "exec",
-      //! OF_LINE: symbols.of:122
+      //! OF_LINE: symbols.of:124
       "cacheset",
       "cache_set",
-      //! OF_LINE: symbols.of:123
+      //! OF_LINE: symbols.of:125
       "cacheget",
       "cache_get",
-      //! OF_LINE: symbols.of:124
+      //! OF_LINE: symbols.of:126
       "mysqlconnect",
       "mysql_connect",
-      //! OF_LINE: symbols.of:125
+      //! OF_LINE: symbols.of:127
       "mysqlquery",
       "mysql_query",
-      //! OF_LINE: symbols.of:126
+      //! OF_LINE: symbols.of:128
       "mysqlclose",
       "mysql_close",
-      //! OF_LINE: symbols.of:127
+      //! OF_LINE: symbols.of:129
       "networkget",
       "network_get",
-      //! OF_LINE: symbols.of:128
+      //! OF_LINE: symbols.of:130
       "networkpost",
       "network_post",
-      //! OF_LINE: symbols.of:129
+      //! OF_LINE: symbols.of:131
       "uploadfile",
       "upload_file",
-      //! OF_LINE: symbols.of:130
+      //! OF_LINE: symbols.of:132
       "arraymap",
       "array_map",
-      //! OF_LINE: symbols.of:131
+      //! OF_LINE: symbols.of:133
       "arrayfilter",
       "array_filter",
-      //! OF_LINE: symbols.of:132
+      //! OF_LINE: symbols.of:134
       "arrayfind",
       "array_find",
-      //! OF_LINE: symbols.of:133
+      //! OF_LINE: symbols.of:135
       "arraysort",
       "array_sort"
-      //! OF_LINE: symbols.of:134
+      //! OF_LINE: symbols.of:136
     ];
-    //! OF_LINE: symbols.of:135
-    //! OF_LINE: symbols.of:136
     //! OF_LINE: symbols.of:137
     //! OF_LINE: symbols.of:138
     //! OF_LINE: symbols.of:139
     //! OF_LINE: symbols.of:140
+    //! OF_LINE: symbols.of:141
+    //! OF_LINE: symbols.of:142
     async function prescan_tasks2(content) {
       try {
-        //! OF_LINE: symbols.of:141
-        let tasks = {};
-        //! OF_LINE: symbols.of:142
         //! OF_LINE: symbols.of:143
-        let lines = strsplit(content, "\n");
+        let tasks = {};
         //! OF_LINE: symbols.of:144
+        //! OF_LINE: symbols.of:145
+        let lines = strsplit(content, "\n");
+        //! OF_LINE: symbols.of:146
         for (let line of lines) {
-          //! OF_LINE: symbols.of:145
-          let clean = strreplace(line, "/#[^\n]*/", "");
-          //! OF_LINE: symbols.of:146
-          clean = strtrim(clean);
           //! OF_LINE: symbols.of:147
+          let clean = strreplace(line, "/#[^\n]*/", "");
           //! OF_LINE: symbols.of:148
-          let m1 = match(clean, "/^define\\s+task\\s+(\\w+)/i");
+          clean = strtrim(clean);
           //! OF_LINE: symbols.of:149
+          //! OF_LINE: symbols.of:150
+          let m1 = match(clean, "/^define\\s+task\\s+(\\w+)/i");
+          //! OF_LINE: symbols.of:151
           if (m1) {
-            //! OF_LINE: symbols.of:150
+            //! OF_LINE: symbols.of:152
             tasks[m1[0]] = true;
-            //! OF_LINE: symbols.of:151
+            //! OF_LINE: symbols.of:153
           }
-          //! OF_LINE: symbols.of:152
-          //! OF_LINE: symbols.of:153
-          let m2 = match(clean, "/^fn\\s+(\\w+)/i");
           //! OF_LINE: symbols.of:154
+          //! OF_LINE: symbols.of:155
+          let m2 = match(clean, "/^fn\\s+(\\w+)/i");
+          //! OF_LINE: symbols.of:156
           if (m2) {
-            //! OF_LINE: symbols.of:155
+            //! OF_LINE: symbols.of:157
             tasks[m2[0]] = true;
-            //! OF_LINE: symbols.of:156
+            //! OF_LINE: symbols.of:158
           }
-          //! OF_LINE: symbols.of:157
+          //! OF_LINE: symbols.of:159
         }
-        //! OF_LINE: symbols.of:158
-        //! OF_LINE: symbols.of:159
-        return tasks;
         //! OF_LINE: symbols.of:160
+        //! OF_LINE: symbols.of:161
+        return tasks;
+        //! OF_LINE: symbols.of:162
       } catch (err) {
         throw err;
       }
     }
-    //! OF_LINE: symbols.of:161
-    //! OF_LINE: symbols.of:162
     //! OF_LINE: symbols.of:163
     //! OF_LINE: symbols.of:164
+    //! OF_LINE: symbols.of:165
+    //! OF_LINE: symbols.of:166
     async function is_builtin(name) {
       try {
-        //! OF_LINE: symbols.of:165
+        //! OF_LINE: symbols.of:167
         return arraycontains(BUILTINS, name);
-        //! OF_LINE: symbols.of:166
+        //! OF_LINE: symbols.of:168
       } catch (err) {
         throw err;
       }
     }
-    //! OF_LINE: symbols.of:167
-    //! OF_LINE: symbols.of:168
     //! OF_LINE: symbols.of:169
     //! OF_LINE: symbols.of:170
     //! OF_LINE: symbols.of:171
+    //! OF_LINE: symbols.of:172
+    //! OF_LINE: symbols.of:173
     async function is_async(name, user_tasks) {
       try {
-        //! OF_LINE: symbols.of:172
+        //! OF_LINE: symbols.of:174
         if (arraycontains(ASYNC_BUILTINS, name)) {
-          //! OF_LINE: symbols.of:173
+          //! OF_LINE: symbols.of:175
           return true;
-          //! OF_LINE: symbols.of:174
-        }
-        //! OF_LINE: symbols.of:175
-        if (user_tasks[name]) {
           //! OF_LINE: symbols.of:176
-          return true;
-          //! OF_LINE: symbols.of:177
         }
-        //! OF_LINE: symbols.of:178
+        //! OF_LINE: symbols.of:177
+        if (user_tasks[name]) {
+          //! OF_LINE: symbols.of:178
+          return true;
+          //! OF_LINE: symbols.of:179
+        }
+        //! OF_LINE: symbols.of:180
         return false;
-        //! OF_LINE: symbols.of:179
+        //! OF_LINE: symbols.of:181
       } catch (err) {
         throw err;
       }
     }
-    //! OF_LINE: symbols.of:180
-    //! OF_LINE: symbols.of:181
-    global.BUILTINS = BUILTINS;
     //! OF_LINE: symbols.of:182
-    global.ASYNC_BUILTINS = ASYNC_BUILTINS;
     //! OF_LINE: symbols.of:183
+    global.BUILTINS = BUILTINS;
     //! OF_LINE: symbols.of:184
+    global.ASYNC_BUILTINS = ASYNC_BUILTINS;
     //! OF_LINE: symbols.of:185
+    //! OF_LINE: symbols.of:186
+    //! OF_LINE: symbols.of:187
     global.prescan_tasks = prescan_tasks2;
     global.is_builtin = is_builtin;
     global.is_async = is_async;
-    if (typeof BUILTINS !== "undefined") global.BUILTINS = BUILTINS;
-    if (typeof ASYNC_BUILTINS !== "undefined") global.ASYNC_BUILTINS = ASYNC_BUILTINS;
+    if (typeof BUILTINS !== "undefined")
+      global.BUILTINS = BUILTINS;
+    if (typeof ASYNC_BUILTINS !== "undefined")
+      global.ASYNC_BUILTINS = ASYNC_BUILTINS;
     if (require.main === module2) {
       (async () => {
         const hooks = global.__on_start_hooks || [];
@@ -3525,9 +3579,9 @@ var require_transpiler = __commonJS({
           //! OF_LINE: transpiler.of:63
           arraypush(out, "    global.app = express();");
           //! OF_LINE: transpiler.of:64
-          arraypush(out, "    global.app.use(express.json());");
+          arraypush(out, "    global.app.use(express.json({ limit: '50mb' }));");
           //! OF_LINE: transpiler.of:65
-          arraypush(out, "    global.app.use(express.urlencoded({ extended: true }));");
+          arraypush(out, "    global.app.use(express.urlencoded({ extended: true, limit: '50mb' }));");
           //! OF_LINE: transpiler.of:66
           arraypush(out, "    global.app.use(async (req, res, next) => {");
           //! OF_LINE: transpiler.of:67
@@ -3948,7 +4002,8 @@ var require_transpiler = __commonJS({
     async function transpile_line_core(raw_line, filename, user_tasks, line_num, state) {
       try {
         //! OF_LINE: transpiler.of:301
-        if (typeof raw_line !== "string") console.error("RAW_LINE IS NOT STRING:", filename, line_num, typeof raw_line, raw_line);
+        if (typeof raw_line !== "string")
+          console.error("RAW_LINE IS NOT STRING:", filename, line_num, typeof raw_line, raw_line);
         //! OF_LINE: transpiler.of:302
         let line = strtrim(raw_line);
         //! OF_LINE: transpiler.of:303
@@ -5439,12 +5494,14 @@ var require_network = __commonJS({
                 //! OF_LINE: network.of:109
                 const index = buffer.indexOf(boundary, start);
                 //! OF_LINE: network.of:110
-                if (index === -1) break;
+                if (index === -1)
+                  break;
                 //! OF_LINE: network.of:111
                 //! OF_LINE: network.of:112
                 const nextIndex = buffer.indexOf(boundary, index + boundary.length);
                 //! OF_LINE: network.of:113
-                if (nextIndex === -1) break;
+                if (nextIndex === -1)
+                  break;
                 //! OF_LINE: network.of:114
                 //! OF_LINE: network.of:115
                 const part = buffer.slice(index + boundary.length + 2, nextIndex - 2);
@@ -5464,7 +5521,8 @@ var require_network = __commonJS({
                 //! OF_LINE: network.of:124
                 const headerEnd = part.indexOf(Buffer.from("\r\n\r\n"));
                 //! OF_LINE: network.of:125
-                if (headerEnd === -1) continue;
+                if (headerEnd === -1)
+                  continue;
                 //! OF_LINE: network.of:126
                 //! OF_LINE: network.of:127
                 const headersStr = part.slice(0, headerEnd).toString();
@@ -5485,7 +5543,8 @@ var require_network = __commonJS({
                     //! OF_LINE: network.of:136
                     const originalName = filenameMatch[1];
                     //! OF_LINE: network.of:138
-                    if (!originalName) continue;
+                    if (!originalName)
+                      continue;
                     //! OF_LINE: network.of:139
                     //! OF_LINE: network.of:140
                     const ext = path.extname(originalName);
@@ -5735,7 +5794,8 @@ var require_network = __commonJS({
             //! OF_LINE: network.of:263
             const val = parsedUrl.searchParams.get(name);
             //! OF_LINE: network.of:264
-            if (val !== null) return val;
+            if (val !== null)
+              return val;
             //! OF_LINE: network.of:265
           } catch (e) {
           }
@@ -5839,12 +5899,18 @@ var require_network = __commonJS({
     global.http_read_body_json = http_read_body_json;
     global.query_param = query_param;
     global.sse_handle_connect = sse_handle_connect;
-    if (typeof myFetch !== "undefined") global.myFetch = myFetch;
-    if (typeof urlObj !== "undefined") global.urlObj = urlObj;
-    if (typeof lib !== "undefined") global.lib = lib;
-    if (typeof reqOptions !== "undefined") global.reqOptions = reqOptions;
-    if (typeof req !== "undefined") global.req = req;
-    if (typeof data !== "undefined") global.data = data;
+    if (typeof myFetch !== "undefined")
+      global.myFetch = myFetch;
+    if (typeof urlObj !== "undefined")
+      global.urlObj = urlObj;
+    if (typeof lib !== "undefined")
+      global.lib = lib;
+    if (typeof reqOptions !== "undefined")
+      global.reqOptions = reqOptions;
+    if (typeof req !== "undefined")
+      global.req = req;
+    if (typeof data !== "undefined")
+      global.data = data;
     if (require.main === module2) {
       (async () => {
         const hooks = global.__on_start_hooks || [];
@@ -5880,7 +5946,7 @@ require_runtime();
 //! OF_LINE: omniflux.of:13
 //! OF_LINE: omniflux.of:14
 //! OF_LINE: omniflux.of:15
-global.vars.VERSION = "1.1.8";
+global.vars.VERSION = "1.1.9";
 //! OF_LINE: omniflux.of:16
 //! OF_LINE: omniflux.of:17
 require_bundler();
@@ -6481,13 +6547,15 @@ async function detect_missing_includes(source_code, abs_path = "", compiled_map 
     //! OF_LINE: omniflux.of:330
     const is_already_included = (lib_name) => {
       //! OF_LINE: omniflux.of:331
-      if (source_code.includes(lib_name) || abs_path.endsWith(lib_name)) return true;
+      if (source_code.includes(lib_name) || abs_path.endsWith(lib_name))
+        return true;
       //! OF_LINE: omniflux.of:332
       if (compiled_map && typeof compiled_map === "object") {
         //! OF_LINE: omniflux.of:333
         for (const k of Object.keys(compiled_map)) {
           //! OF_LINE: omniflux.of:334
-          if (k.endsWith(lib_name)) return true;
+          if (k.endsWith(lib_name))
+            return true;
           //! OF_LINE: omniflux.of:335
         }
         //! OF_LINE: omniflux.of:336
