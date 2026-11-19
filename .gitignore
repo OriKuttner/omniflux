@@ -42,3 +42,4 @@ editors/vscode/assets/
 editors/vscode/LICENSE
 editors/vscode/README.md
 .backup/
+.vide/
