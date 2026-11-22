@@ -2,7 +2,11 @@
 const path=require('path');const globalPaths=['/usr/local/share/omniflux/node_modules','/usr/local/lib/node_modules',process.env.HOME+'/.nvm/versions/node/'+process.version+'/lib/node_modules'];process.env.NODE_PATH=globalPaths.join(path.delimiter)+(process.env.NODE_PATH?path.delimiter+process.env.NODE_PATH:'');require('module').Module._initPaths();
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 
 // .omniflux_cache/runtime.js
@@ -103,8 +107,7 @@ ${errData.stack}`;
       const currentLevel = levels[levelName.toLowerCase()] !== void 0 ? levels[levelName.toLowerCase()] : 2;
       const configLevelName = process.env.LOG_LEVEL || "info";
       const configLevel = levels[configLevelName.toLowerCase()] !== void 0 ? levels[configLevelName.toLowerCase()] : 1;
-      if (currentLevel < configLevel)
-        return;
+      if (currentLevel < configLevel) return;
       const logFormat = process.env.LOG_FORMAT || (process.stdout.isTTY ? "text" : "json");
       const logFile = process.env.LOG_FILE || null;
       const consoleOutput = formatLog(levelName, message, context, logFormat === "text" && process.stdout.isTTY);
@@ -164,10 +167,8 @@ ${errData.stack}`;
         return util.format(format, ...args2);
       }
       let formatted = format.replace(/%(?<flags>[+-]?)(?<width>0?\d*)(?:\.(?<precision>\d+))?(?<type>[asdijf%])/g, (match3, flags, widthStr, precisionStr, type) => {
-        if (type === "%")
-          return "%";
-        if (argIndex >= args2.length)
-          return match3;
+        if (type === "%") return "%";
+        if (argIndex >= args2.length) return match3;
         const val = args2[argIndex++];
         let padChar = " ";
         let width = 0;
@@ -184,16 +185,14 @@ ${errData.stack}`;
         let result = "";
         if (type === "d" || type === "i") {
           let intVal = parseInt(val, 10);
-          if (isNaN(intVal))
-            intVal = 0;
+          if (isNaN(intVal)) intVal = 0;
           result = intVal.toString();
           if (precision >= 0) {
             result = result.padStart(precision, "0");
           }
         } else if (type === "f") {
           let floatVal = parseFloat(val);
-          if (isNaN(floatVal))
-            floatVal = 0;
+          if (isNaN(floatVal)) floatVal = 0;
           if (precision >= 0) {
             result = floatVal.toFixed(precision);
           } else {
@@ -209,8 +208,7 @@ ${errData.stack}`;
         } else {
           result = String(val);
         }
-        if (result === void 0)
-          result = "undefined";
+        if (result === void 0) result = "undefined";
         if (result.length < width) {
           const padLen = width - result.length;
           const padding = padChar.repeat(padLen);
@@ -335,8 +333,7 @@ ${errData.stack}`;
       };
     }
     function dircreate2(path2) {
-      if (typeof path2 !== "string")
-        throw new Error("Directory path must be a string");
+      if (typeof path2 !== "string") throw new Error("Directory path must be a string");
       fs.mkdirSync(path2, { recursive: true });
     }
     function scriptdir2() {
@@ -344,24 +341,20 @@ ${errData.stack}`;
       return require.main && require.main.filename ? path2.dirname(require.main.filename) : __dirname;
     }
     function setenv(name, value) {
-      if (typeof name !== "string")
-        throw new Error("Environment variable name must be a string");
+      if (typeof name !== "string") throw new Error("Environment variable name must be a string");
       process.env[name] = value !== void 0 ? String(value) : "";
     }
     function getenv2(name) {
-      if (typeof name !== "string")
-        throw new Error("Environment variable name must be a string");
+      if (typeof name !== "string") throw new Error("Environment variable name must be a string");
       return process.env[name] !== void 0 ? process.env[name] : null;
     }
     function sha256(text) {
-      if (typeof text !== "string")
-        throw new Error("Input to sha256 must be a string");
+      if (typeof text !== "string") throw new Error("Input to sha256 must be a string");
       const crypto = require("crypto");
       return crypto.createHash("sha256").update(text).digest("hex");
     }
     function getcookie(req2, name) {
-      if (!req2 || !req2.headers || !req2.headers.cookie)
-        return null;
+      if (!req2 || !req2.headers || !req2.headers.cookie) return null;
       const cookies = req2.headers.cookie.split(";");
       for (let c of cookies) {
         const parts = c.split("=");
@@ -386,8 +379,7 @@ ${errData.stack}`;
     var cachedDb = null;
     var cachedDbMtime = 0;
     function dbsetfile(path2) {
-      if (typeof path2 !== "string")
-        throw new Error("Database file path must be a string");
+      if (typeof path2 !== "string") throw new Error("Database file path must be a string");
       global.__db_file_path = path2;
       dbFilePath = path2;
       cachedDb = null;
@@ -427,10 +419,8 @@ ${errData.stack}`;
       }
     }
     function dbinsert(collection, doc) {
-      if (typeof collection !== "string")
-        throw new Error("Collection name must be a string");
-      if (!doc || typeof doc !== "object")
-        throw new Error("Document must be an object");
+      if (typeof collection !== "string") throw new Error("Collection name must be a string");
+      if (!doc || typeof doc !== "object") throw new Error("Document must be an object");
       const db = loadDb();
       if (!db[collection]) {
         db[collection] = [];
@@ -444,8 +434,7 @@ ${errData.stack}`;
       return newDoc;
     }
     function dbselect(collection, filter) {
-      if (typeof collection !== "string")
-        throw new Error("Collection name must be a string");
+      if (typeof collection !== "string") throw new Error("Collection name must be a string");
       const db = loadDb();
       const list = db[collection] || [];
       if (!filter || typeof filter !== "object" || Object.keys(filter).length === 0) {
@@ -461,10 +450,8 @@ ${errData.stack}`;
       }).map((d) => ({ ...d }));
     }
     function dbupdate(collection, filter, update) {
-      if (typeof collection !== "string")
-        throw new Error("Collection name must be a string");
-      if (!update || typeof update !== "object")
-        throw new Error("Update payload must be an object");
+      if (typeof collection !== "string") throw new Error("Collection name must be a string");
+      if (!update || typeof update !== "object") throw new Error("Update payload must be an object");
       const db = loadDb();
       const list = db[collection] || [];
       let count = 0;
@@ -491,8 +478,7 @@ ${errData.stack}`;
       return count;
     }
     function dbdelete(collection, filter) {
-      if (typeof collection !== "string")
-        throw new Error("Collection name must be a string");
+      if (typeof collection !== "string") throw new Error("Collection name must be a string");
       const db = loadDb();
       const list = db[collection] || [];
       let count = 0;
@@ -544,8 +530,7 @@ ${errData.stack}`;
     async function cacheget(key) {
       const client = await getRedisClient();
       const val = await client.get(key);
-      if (!val)
-        return null;
+      if (!val) return null;
       try {
         return JSON.parse(val);
       } catch (e) {
@@ -553,12 +538,9 @@ ${errData.stack}`;
       }
     }
     function describe2(val) {
-      if (val === null)
-        return "null";
-      if (val === void 0)
-        return "undefined";
-      if (Array.isArray(val))
-        return "array";
+      if (val === null) return "null";
+      if (val === void 0) return "undefined";
+      if (Array.isArray(val)) return "array";
       return typeof val;
     }
     global.describe = describe2;
@@ -580,8 +562,7 @@ ${errData.stack}`;
     }
     global.jsonencode = jsonencode2;
     function len2(val) {
-      if (val === null || val === void 0)
-        return 0;
+      if (val === null || val === void 0) return 0;
       return val.length || 0;
     }
     function keys(obj) {
@@ -609,10 +590,8 @@ ${errData.stack}`;
       return null;
     }
     function strsplit2(str, sep) {
-      if (typeof str !== "string")
-        return [];
-      if (sep === void 0)
-        return [str];
+      if (typeof str !== "string") return [];
+      if (sep === void 0) return [str];
       const regexObj = toRegExp(sep);
       if (regexObj) {
         return str.split(regexObj);
@@ -620,14 +599,11 @@ ${errData.stack}`;
       return str.split(sep);
     }
     function match2(str, regex) {
-      if (str === null || str === void 0)
-        return false;
+      if (str === null || str === void 0) return false;
       const regexObj = toRegExp(regex);
-      if (!regexObj)
-        return false;
+      if (!regexObj) return false;
       const res = String(str).match(regexObj);
-      if (!res)
-        return false;
+      if (!res) return false;
       if (res.length > 1) {
         return res.slice(1);
       }
@@ -635,10 +611,8 @@ ${errData.stack}`;
     }
     function strtrim2(str, side = "both") {
       const s = String(str || "");
-      if (side === "left")
-        return s.trimStart();
-      if (side === "right")
-        return s.trimEnd();
+      if (side === "left") return s.trimStart();
+      if (side === "right") return s.trimEnd();
       return s.trim();
     }
     function strsub2(str, start, length) {
@@ -659,8 +633,7 @@ ${errData.stack}`;
     function strrepeat(str, n) {
       const s = String(str || "");
       const count = parseInt(n, 10);
-      if (isNaN(count) || count <= 0)
-        return "";
+      if (isNaN(count) || count <= 0) return "";
       return s.repeat(count);
     }
     function strreplace2(str, search, replacement) {
@@ -686,8 +659,7 @@ ${errData.stack}`;
     }
     function round(x, decimals) {
       const n = Number(x);
-      if (decimals === void 0 || decimals === null)
-        return Math.round(n);
+      if (decimals === void 0 || decimals === null) return Math.round(n);
       const factor = Math.pow(10, parseInt(decimals, 10));
       return Math.round(n * factor) / factor;
     }
@@ -707,18 +679,15 @@ ${errData.stack}`;
       return Math.pow(Number(x), Number(y));
     }
     function min(...args2) {
-      if (args2.length === 1 && Array.isArray(args2[0]))
-        return Math.min(...args2[0]);
+      if (args2.length === 1 && Array.isArray(args2[0])) return Math.min(...args2[0]);
       return Math.min(...args2.map(Number));
     }
     function max(...args2) {
-      if (args2.length === 1 && Array.isArray(args2[0]))
-        return Math.max(...args2[0]);
+      if (args2.length === 1 && Array.isArray(args2[0])) return Math.max(...args2[0]);
       return Math.max(...args2.map(Number));
     }
     function random(minVal, maxVal) {
-      if (minVal === void 0)
-        return Math.random();
+      if (minVal === void 0) return Math.random();
       const lo = Number(minVal);
       const hi = Number(maxVal);
       return Math.floor(Math.random() * (hi - lo + 1)) + lo;
@@ -788,13 +757,11 @@ ${errData.stack}`;
       process.exit(parseInt(code, 10) || 0);
     }
     function arrayreverse(arr) {
-      if (!Array.isArray(arr))
-        return [];
+      if (!Array.isArray(arr)) return [];
       return [...arr].reverse();
     }
     async function asyncMergeSort(arr, compareFn) {
-      if (arr.length <= 1)
-        return arr;
+      if (arr.length <= 1) return arr;
       const mid = Math.floor(arr.length / 2);
       const left = arr.slice(0, mid);
       const right = arr.slice(mid);
@@ -820,8 +787,7 @@ ${errData.stack}`;
       return result.concat(left.slice(l)).concat(right.slice(r));
     }
     async function arraysort(arr, compareFn) {
-      if (!Array.isArray(arr))
-        return [];
+      if (!Array.isArray(arr)) return [];
       if (typeof compareFn === "function") {
         const temp = [...arr];
         return await asyncMergeSort(temp, compareFn);
@@ -829,10 +795,8 @@ ${errData.stack}`;
       return [...arr].sort();
     }
     async function arraymap(arr, task) {
-      if (!Array.isArray(arr))
-        return [];
-      if (typeof task !== "function")
-        return [...arr];
+      if (!Array.isArray(arr)) return [];
+      if (typeof task !== "function") return [...arr];
       const results = [];
       for (let i = 0; i < arr.length; i++) {
         results.push(await task(arr[i], i, arr));
@@ -840,10 +804,8 @@ ${errData.stack}`;
       return results;
     }
     async function arrayfilter(arr, task) {
-      if (!Array.isArray(arr))
-        return [];
-      if (typeof task !== "function")
-        return [...arr];
+      if (!Array.isArray(arr)) return [];
+      if (typeof task !== "function") return [...arr];
       const results = [];
       for (let i = 0; i < arr.length; i++) {
         if (await task(arr[i], i, arr)) {
@@ -853,15 +815,12 @@ ${errData.stack}`;
       return results;
     }
     function arrayshift(arr) {
-      if (!Array.isArray(arr))
-        return null;
+      if (!Array.isArray(arr)) return null;
       return arr.shift();
     }
     async function arrayfind(arr, task) {
-      if (!Array.isArray(arr))
-        return null;
-      if (typeof task !== "function")
-        return null;
+      if (!Array.isArray(arr)) return null;
+      if (typeof task !== "function") return null;
       for (let i = 0; i < arr.length; i++) {
         if (await task(arr[i], i, arr)) {
           return arr[i];
@@ -915,8 +874,7 @@ ${errData.stack}`;
       return day;
     }
     function template(source, context = {}) {
-      if (typeof source !== "string")
-        return "";
+      if (typeof source !== "string") return "";
       const appRoot = typeof global !== "undefined" && global.__app_root ? global.__app_root : process.cwd();
       const resolvePath = (p) => path.isAbsolute(p) ? p : path.resolve(appRoot, p);
       let html = source;
@@ -1004,8 +962,7 @@ document.addEventListener('click', async (e) => {
         jsCode += "with(global.vars || {}) {\n";
         jsCode += "with(context || {}) {\n";
         for (let part of parts) {
-          if (!part)
-            continue;
+          if (!part) continue;
           if (part.startsWith("@if")) {
             const cond = part.match(/@if\s*\((.*?)\)\s*\{/)[1];
             jsCode += `if (${cond}) {
@@ -1263,8 +1220,7 @@ document.addEventListener('click', async (e) => {
     function formatRuntimeError2(err, label = "OmniFlux Runtime Error") {
       console.error("\n\x1B[1m\x1B[31m" + label + ":\x1B[0m");
       console.error("\x1B[33m" + (err ? err.message : "") + "\x1B[0m");
-      if (err && err.stack)
-        console.error(err.stack);
+      if (err && err.stack) console.error(err.stack);
       const info = errorinfo(err);
       if (info && info.file && info.line) {
         console.error("\x1B[1m\x1B[32mAt: " + info.file + ":" + info.line + "\x1B[0m");
@@ -1763,10 +1719,8 @@ var require_symbols = __commonJS({
     global.prescan_tasks = prescan_tasks2;
     global.is_builtin = is_builtin;
     global.is_async = is_async;
-    if (typeof BUILTINS !== "undefined")
-      global.BUILTINS = BUILTINS;
-    if (typeof ASYNC_BUILTINS !== "undefined")
-      global.ASYNC_BUILTINS = ASYNC_BUILTINS;
+    if (typeof BUILTINS !== "undefined") global.BUILTINS = BUILTINS;
+    if (typeof ASYNC_BUILTINS !== "undefined") global.ASYNC_BUILTINS = ASYNC_BUILTINS;
     if (require.main === module2) {
       (async () => {
         const hooks = global.__on_start_hooks || [];
@@ -4002,8 +3956,7 @@ var require_transpiler = __commonJS({
     async function transpile_line_core(raw_line, filename, user_tasks, line_num, state) {
       try {
         //! OF_LINE: transpiler.of:301
-        if (typeof raw_line !== "string")
-          console.error("RAW_LINE IS NOT STRING:", filename, line_num, typeof raw_line, raw_line);
+        if (typeof raw_line !== "string") console.error("RAW_LINE IS NOT STRING:", filename, line_num, typeof raw_line, raw_line);
         //! OF_LINE: transpiler.of:302
         let line = strtrim(raw_line);
         //! OF_LINE: transpiler.of:303
@@ -5494,14 +5447,12 @@ var require_network = __commonJS({
                 //! OF_LINE: network.of:109
                 const index = buffer.indexOf(boundary, start);
                 //! OF_LINE: network.of:110
-                if (index === -1)
-                  break;
+                if (index === -1) break;
                 //! OF_LINE: network.of:111
                 //! OF_LINE: network.of:112
                 const nextIndex = buffer.indexOf(boundary, index + boundary.length);
                 //! OF_LINE: network.of:113
-                if (nextIndex === -1)
-                  break;
+                if (nextIndex === -1) break;
                 //! OF_LINE: network.of:114
                 //! OF_LINE: network.of:115
                 const part = buffer.slice(index + boundary.length + 2, nextIndex - 2);
@@ -5521,8 +5472,7 @@ var require_network = __commonJS({
                 //! OF_LINE: network.of:124
                 const headerEnd = part.indexOf(Buffer.from("\r\n\r\n"));
                 //! OF_LINE: network.of:125
-                if (headerEnd === -1)
-                  continue;
+                if (headerEnd === -1) continue;
                 //! OF_LINE: network.of:126
                 //! OF_LINE: network.of:127
                 const headersStr = part.slice(0, headerEnd).toString();
@@ -5543,8 +5493,7 @@ var require_network = __commonJS({
                     //! OF_LINE: network.of:136
                     const originalName = filenameMatch[1];
                     //! OF_LINE: network.of:138
-                    if (!originalName)
-                      continue;
+                    if (!originalName) continue;
                     //! OF_LINE: network.of:139
                     //! OF_LINE: network.of:140
                     const ext = path.extname(originalName);
@@ -5794,8 +5743,7 @@ var require_network = __commonJS({
             //! OF_LINE: network.of:263
             const val = parsedUrl.searchParams.get(name);
             //! OF_LINE: network.of:264
-            if (val !== null)
-              return val;
+            if (val !== null) return val;
             //! OF_LINE: network.of:265
           } catch (e) {
           }
@@ -5899,18 +5847,12 @@ var require_network = __commonJS({
     global.http_read_body_json = http_read_body_json;
     global.query_param = query_param;
     global.sse_handle_connect = sse_handle_connect;
-    if (typeof myFetch !== "undefined")
-      global.myFetch = myFetch;
-    if (typeof urlObj !== "undefined")
-      global.urlObj = urlObj;
-    if (typeof lib !== "undefined")
-      global.lib = lib;
-    if (typeof reqOptions !== "undefined")
-      global.reqOptions = reqOptions;
-    if (typeof req !== "undefined")
-      global.req = req;
-    if (typeof data !== "undefined")
-      global.data = data;
+    if (typeof myFetch !== "undefined") global.myFetch = myFetch;
+    if (typeof urlObj !== "undefined") global.urlObj = urlObj;
+    if (typeof lib !== "undefined") global.lib = lib;
+    if (typeof reqOptions !== "undefined") global.reqOptions = reqOptions;
+    if (typeof req !== "undefined") global.req = req;
+    if (typeof data !== "undefined") global.data = data;
     if (require.main === module2) {
       (async () => {
         const hooks = global.__on_start_hooks || [];
@@ -6294,1634 +6236,1632 @@ async function send_ai_request(cfg, messages) {
     //! OF_LINE: omniflux.of:192
     if (api_key == "") {
       //! OF_LINE: omniflux.of:193
-      print("\x1B[1;31m[OmniFlux AI Error]: API Key is missing or empty. Please run 'omniflux --setup' or set OMNIFLUX_API_KEY.\x1B[0m");
+      let wizard_cfg = await run_wizard();
       //! OF_LINE: omniflux.of:194
-      return null;
-      //! OF_LINE: omniflux.of:195
+      if (wizard_cfg != null && wizard_cfg.api_key != null && wizard_cfg.api_key != "") {
+        //! OF_LINE: omniflux.of:195
+        api_key = wizard_cfg.api_key;
+        //! OF_LINE: omniflux.of:196
+        if (cfg != null) {
+          //! OF_LINE: omniflux.of:197
+          cfg.api_key = api_key;
+          //! OF_LINE: omniflux.of:198
+        }
+        //! OF_LINE: omniflux.of:199
+      }
+      //! OF_LINE: omniflux.of:200
     }
-    //! OF_LINE: omniflux.of:196
-    //! OF_LINE: omniflux.of:197
-    let key_preview = strsub(api_key, 0, 8) + "...";
-    //! OF_LINE: omniflux.of:198
-    print("\x1B[1;36m[OmniFlux AI Request]: Sending request to %s (Key: %s, Messages: %d)\x1B[0m", url, key_preview, len(messages));
-    //! OF_LINE: omniflux.of:199
-    //! OF_LINE: omniflux.of:200
-    let body = { messages, temperature: 0.2 };
     //! OF_LINE: omniflux.of:201
-    let headers = { "Authorization": "Bearer " + api_key };
     //! OF_LINE: omniflux.of:202
-    //! OF_LINE: omniflux.of:203
-    let t0 = 0;
-    //! OF_LINE: omniflux.of:204
-    t0 = Date.now();
-    //! OF_LINE: omniflux.of:205
-    //! OF_LINE: omniflux.of:206
-    let response = null;
-    //! OF_LINE: omniflux.of:207
-    //! OF_LINE: omniflux.of:208
-    try {
-      //! OF_LINE: omniflux.of:209
-      response = await networkpost(url, body, headers);
-      //! OF_LINE: omniflux.of:210
-    } catch (err) {
-      //! OF_LINE: omniflux.of:211
-      response = { error: err.message || String(err) };
-      //! OF_LINE: omniflux.of:212
+    if (api_key == "") {
+      //! OF_LINE: omniflux.of:203
+      print("\x1B[1;31m[OmniFlux AI Error]: API Key is missing or empty. Please run 'omniflux --setup' or set OMNIFLUX_API_KEY.\x1B[0m");
+      //! OF_LINE: omniflux.of:204
+      return null;
+      //! OF_LINE: omniflux.of:205
     }
+    //! OF_LINE: omniflux.of:206
+    //! OF_LINE: omniflux.of:207
+    let key_preview = strsub(api_key, 0, 8) + "...";
+    //! OF_LINE: omniflux.of:208
+    print("\x1B[1;36m[OmniFlux AI Request]: Sending request to %s (Key: %s, Messages: %d)\x1B[0m", url, key_preview, len(messages));
+    //! OF_LINE: omniflux.of:209
+    //! OF_LINE: omniflux.of:210
+    let body = { messages, temperature: 0.2 };
+    //! OF_LINE: omniflux.of:211
+    let headers = { "Authorization": "Bearer " + api_key };
+    //! OF_LINE: omniflux.of:212
     //! OF_LINE: omniflux.of:213
+    let t0 = 0;
     //! OF_LINE: omniflux.of:214
+    t0 = Date.now();
     //! OF_LINE: omniflux.of:215
-    let elapsed = 0;
     //! OF_LINE: omniflux.of:216
-    elapsed = (Date.now() - t0) / 1e3;
+    let response = null;
     //! OF_LINE: omniflux.of:217
     //! OF_LINE: omniflux.of:218
-    if (!response || describe(response) == "string" || !response.choices) {
+    try {
       //! OF_LINE: omniflux.of:219
-      let err_msg = "Unknown response structure from AI provider";
+      response = await networkpost(url, body, headers);
       //! OF_LINE: omniflux.of:220
+    } catch (err) {
+      //! OF_LINE: omniflux.of:221
+      response = { error: err.message || String(err) };
+      //! OF_LINE: omniflux.of:222
+    }
+    //! OF_LINE: omniflux.of:223
+    //! OF_LINE: omniflux.of:224
+    //! OF_LINE: omniflux.of:225
+    let elapsed = 0;
+    //! OF_LINE: omniflux.of:226
+    elapsed = (Date.now() - t0) / 1e3;
+    //! OF_LINE: omniflux.of:227
+    //! OF_LINE: omniflux.of:228
+    if (!response || describe(response) == "string" || !response.choices) {
+      //! OF_LINE: omniflux.of:229
+      let err_msg = "Unknown response structure from AI provider";
+      //! OF_LINE: omniflux.of:230
       if (response != null) {
-        //! OF_LINE: omniflux.of:221
+        //! OF_LINE: omniflux.of:231
         if (describe(response) == "string") {
-          //! OF_LINE: omniflux.of:222
+          //! OF_LINE: omniflux.of:232
           err_msg = response;
-          //! OF_LINE: omniflux.of:223
+          //! OF_LINE: omniflux.of:233
         } else if (response.error != null) {
-          //! OF_LINE: omniflux.of:224
+          //! OF_LINE: omniflux.of:234
           if (describe(response.error) == "object") {
-            //! OF_LINE: omniflux.of:225
+            //! OF_LINE: omniflux.of:235
             err_msg = response.error.message != null ? response.error.message : jsonencode(response.error);
-            //! OF_LINE: omniflux.of:226
+            //! OF_LINE: omniflux.of:236
           } else {
-            //! OF_LINE: omniflux.of:227
+            //! OF_LINE: omniflux.of:237
             err_msg = response.error;
-            //! OF_LINE: omniflux.of:228
+            //! OF_LINE: omniflux.of:238
           }
-          //! OF_LINE: omniflux.of:229
+          //! OF_LINE: omniflux.of:239
         }
-        //! OF_LINE: omniflux.of:230
+        //! OF_LINE: omniflux.of:240
       }
-      //! OF_LINE: omniflux.of:231
-      print("\x1B[1;31m[OmniFlux AI Error]: Request Failed (%.2fs) - %s\x1B[0m", elapsed, err_msg);
-      //! OF_LINE: omniflux.of:232
-      return null;
-      //! OF_LINE: omniflux.of:233
-    }
-    //! OF_LINE: omniflux.of:234
-    //! OF_LINE: omniflux.of:235
-    cfg.last_verbose_data = response;
-    //! OF_LINE: omniflux.of:236
-    cfg.last_elapsed = elapsed;
-    //! OF_LINE: omniflux.of:237
-    //! OF_LINE: omniflux.of:238
-    print("\x1B[1;32m[OmniFlux AI Response]: Successfully received AI response in %.2fs\x1B[0m", elapsed);
-    //! OF_LINE: omniflux.of:239
-    if (cfg.verbose) {
-      //! OF_LINE: omniflux.of:240
-      await print_verbose_usage(response, elapsed);
       //! OF_LINE: omniflux.of:241
+      print("\x1B[1;31m[OmniFlux AI Error]: Request Failed (%.2fs) - %s\x1B[0m", elapsed, err_msg);
+      //! OF_LINE: omniflux.of:242
+      return null;
+      //! OF_LINE: omniflux.of:243
     }
-    //! OF_LINE: omniflux.of:242
-    //! OF_LINE: omniflux.of:243
-    return response.choices[0].message.content;
     //! OF_LINE: omniflux.of:244
+    //! OF_LINE: omniflux.of:245
+    cfg.last_verbose_data = response;
+    //! OF_LINE: omniflux.of:246
+    cfg.last_elapsed = elapsed;
+    //! OF_LINE: omniflux.of:247
+    //! OF_LINE: omniflux.of:248
+    print("\x1B[1;32m[OmniFlux AI Response]: Successfully received AI response in %.2fs\x1B[0m", elapsed);
+    //! OF_LINE: omniflux.of:249
+    if (cfg.verbose) {
+      //! OF_LINE: omniflux.of:250
+      await print_verbose_usage(response, elapsed);
+      //! OF_LINE: omniflux.of:251
+    }
+    //! OF_LINE: omniflux.of:252
+    //! OF_LINE: omniflux.of:253
+    return response.choices[0].message.content;
+    //! OF_LINE: omniflux.of:254
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:245
-//! OF_LINE: omniflux.of:246
-//! OF_LINE: omniflux.of:247
-//! OF_LINE: omniflux.of:248
-//! OF_LINE: omniflux.of:249
+//! OF_LINE: omniflux.of:255
+//! OF_LINE: omniflux.of:256
+//! OF_LINE: omniflux.of:257
+//! OF_LINE: omniflux.of:258
+//! OF_LINE: omniflux.of:259
 async function print_verbose_usage(data2, elapsed) {
   try {
-    //! OF_LINE: omniflux.of:250
-    let usage = data2.usage;
-    //! OF_LINE: omniflux.of:251
-    if (usage == null) {
-      //! OF_LINE: omniflux.of:252
-      usage = {};
-      //! OF_LINE: omniflux.of:253
-    }
-    //! OF_LINE: omniflux.of:254
-    let prompt_tokens = usage.prompt_tokens;
-    //! OF_LINE: omniflux.of:255
-    if (prompt_tokens == null) {
-      //! OF_LINE: omniflux.of:256
-      prompt_tokens = 0;
-      //! OF_LINE: omniflux.of:257
-    }
-    //! OF_LINE: omniflux.of:258
-    //! OF_LINE: omniflux.of:259
-    let completion_tokens = usage.completion_tokens;
     //! OF_LINE: omniflux.of:260
-    if (completion_tokens == null) {
-      //! OF_LINE: omniflux.of:261
-      completion_tokens = 0;
+    let usage = data2.usage;
+    //! OF_LINE: omniflux.of:261
+    if (usage == null) {
       //! OF_LINE: omniflux.of:262
+      usage = {};
+      //! OF_LINE: omniflux.of:263
     }
-    //! OF_LINE: omniflux.of:263
     //! OF_LINE: omniflux.of:264
-    let total_tokens = usage.total_tokens;
+    let prompt_tokens = usage.prompt_tokens;
     //! OF_LINE: omniflux.of:265
-    if (total_tokens == null) {
+    if (prompt_tokens == null) {
       //! OF_LINE: omniflux.of:266
-      total_tokens = 0;
+      prompt_tokens = 0;
       //! OF_LINE: omniflux.of:267
     }
     //! OF_LINE: omniflux.of:268
     //! OF_LINE: omniflux.of:269
-    let reasoning_tokens = 0;
+    let completion_tokens = usage.completion_tokens;
     //! OF_LINE: omniflux.of:270
-    if (usage.completion_tokens_details != null) {
+    if (completion_tokens == null) {
       //! OF_LINE: omniflux.of:271
-      if (usage.completion_tokens_details.reasoning_tokens != null) {
-        //! OF_LINE: omniflux.of:272
-        reasoning_tokens = usage.completion_tokens_details.reasoning_tokens;
-        //! OF_LINE: omniflux.of:273
-      }
-      //! OF_LINE: omniflux.of:274
+      completion_tokens = 0;
+      //! OF_LINE: omniflux.of:272
     }
+    //! OF_LINE: omniflux.of:273
+    //! OF_LINE: omniflux.of:274
+    let total_tokens = usage.total_tokens;
     //! OF_LINE: omniflux.of:275
-    //! OF_LINE: omniflux.of:276
-    let diff_tokens = total_tokens - prompt_tokens - completion_tokens;
-    //! OF_LINE: omniflux.of:277
-    let thinking_tokens = reasoning_tokens;
+    if (total_tokens == null) {
+      //! OF_LINE: omniflux.of:276
+      total_tokens = 0;
+      //! OF_LINE: omniflux.of:277
+    }
     //! OF_LINE: omniflux.of:278
-    if (thinking_tokens == 0 && diff_tokens > 0) {
-      //! OF_LINE: omniflux.of:279
-      thinking_tokens = diff_tokens;
-      //! OF_LINE: omniflux.of:280
-    }
-    //! OF_LINE: omniflux.of:281
-    //! OF_LINE: omniflux.of:282
-    let resp_model = data2.model;
-    //! OF_LINE: omniflux.of:283
-    if (resp_model == null) {
+    //! OF_LINE: omniflux.of:279
+    let reasoning_tokens = 0;
+    //! OF_LINE: omniflux.of:280
+    if (usage.completion_tokens_details != null) {
+      //! OF_LINE: omniflux.of:281
+      if (usage.completion_tokens_details.reasoning_tokens != null) {
+        //! OF_LINE: omniflux.of:282
+        reasoning_tokens = usage.completion_tokens_details.reasoning_tokens;
+        //! OF_LINE: omniflux.of:283
+      }
       //! OF_LINE: omniflux.of:284
-      resp_model = "unknown";
-      //! OF_LINE: omniflux.of:285
     }
+    //! OF_LINE: omniflux.of:285
     //! OF_LINE: omniflux.of:286
+    let diff_tokens = total_tokens - prompt_tokens - completion_tokens;
     //! OF_LINE: omniflux.of:287
-    print("\x1B[1;33m\n[Verbose - AI Usage Details]:\x1B[0m");
+    let thinking_tokens = reasoning_tokens;
     //! OF_LINE: omniflux.of:288
-    print("  Model Used:          " + resp_model);
-    //! OF_LINE: omniflux.of:289
-    print("  Input (Prompt):      " + prompt_tokens + " tokens");
-    //! OF_LINE: omniflux.of:290
-    print("  Output (Completion): " + completion_tokens + " tokens");
-    //! OF_LINE: omniflux.of:291
-    if (thinking_tokens != 0) {
-      //! OF_LINE: omniflux.of:292
-      print("  Thinking (Reasoning):" + thinking_tokens + " tokens");
-      //! OF_LINE: omniflux.of:293
+    if (thinking_tokens == 0 && diff_tokens > 0) {
+      //! OF_LINE: omniflux.of:289
+      thinking_tokens = diff_tokens;
+      //! OF_LINE: omniflux.of:290
     }
-    //! OF_LINE: omniflux.of:294
-    print("  Total Tokens:        " + total_tokens + " tokens");
-    //! OF_LINE: omniflux.of:295
-    print(sprintf("  Request Duration:    %.2fs", elapsed));
+    //! OF_LINE: omniflux.of:291
+    //! OF_LINE: omniflux.of:292
+    let resp_model = data2.model;
+    //! OF_LINE: omniflux.of:293
+    if (resp_model == null) {
+      //! OF_LINE: omniflux.of:294
+      resp_model = "unknown";
+      //! OF_LINE: omniflux.of:295
+    }
     //! OF_LINE: omniflux.of:296
-    print("\x1B[1;33m----------------------------------------\n\x1B[0m");
     //! OF_LINE: omniflux.of:297
+    print("\x1B[1;33m\n[Verbose - AI Usage Details]:\x1B[0m");
+    //! OF_LINE: omniflux.of:298
+    print("  Model Used:          " + resp_model);
+    //! OF_LINE: omniflux.of:299
+    print("  Input (Prompt):      " + prompt_tokens + " tokens");
+    //! OF_LINE: omniflux.of:300
+    print("  Output (Completion): " + completion_tokens + " tokens");
+    //! OF_LINE: omniflux.of:301
+    if (thinking_tokens != 0) {
+      //! OF_LINE: omniflux.of:302
+      print("  Thinking (Reasoning):" + thinking_tokens + " tokens");
+      //! OF_LINE: omniflux.of:303
+    }
+    //! OF_LINE: omniflux.of:304
+    print("  Total Tokens:        " + total_tokens + " tokens");
+    //! OF_LINE: omniflux.of:305
+    print(sprintf("  Request Duration:    %.2fs", elapsed));
+    //! OF_LINE: omniflux.of:306
+    print("\x1B[1;33m----------------------------------------\n\x1B[0m");
+    //! OF_LINE: omniflux.of:307
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:298
-//! OF_LINE: omniflux.of:299
-//! OF_LINE: omniflux.of:300
-//! OF_LINE: omniflux.of:301
-//! OF_LINE: omniflux.of:302
+//! OF_LINE: omniflux.of:308
+//! OF_LINE: omniflux.of:309
+//! OF_LINE: omniflux.of:310
+//! OF_LINE: omniflux.of:311
+//! OF_LINE: omniflux.of:312
 async function format_chat_response(txt) {
   try {
-    //! OF_LINE: omniflux.of:303
-    if (!txt) {
-      //! OF_LINE: omniflux.of:304
-      return "";
-      //! OF_LINE: omniflux.of:305
-    }
-    //! OF_LINE: omniflux.of:306
-    //! OF_LINE: omniflux.of:307
-    txt = strreplace(txt, "/```[a-zA-Z0-9]*\\n([\\s\\S]*?)\\n```/gm", "\n$1\n");
-    //! OF_LINE: omniflux.of:308
-    //! OF_LINE: omniflux.of:309
-    txt = strreplace(txt, "/\\*\\*([^*]+)\\*\\*/g", "$1");
-    //! OF_LINE: omniflux.of:310
-    //! OF_LINE: omniflux.of:311
-    txt = strreplace(txt, "/^#{1,6}\\s+(.+)$/gm", "$1");
-    //! OF_LINE: omniflux.of:312
-    return txt;
     //! OF_LINE: omniflux.of:313
-  } catch (err) {
-    throw err;
-  }
-}
-//! OF_LINE: omniflux.of:314
-//! OF_LINE: omniflux.of:315
-//! OF_LINE: omniflux.of:316
-//! OF_LINE: omniflux.of:317
-//! OF_LINE: omniflux.of:318
-async function read_system_prompt() {
-  try {
+    if (!txt) {
+      //! OF_LINE: omniflux.of:314
+      return "";
+      //! OF_LINE: omniflux.of:315
+    }
+    //! OF_LINE: omniflux.of:316
+    //! OF_LINE: omniflux.of:317
+    txt = strreplace(txt, "/```[a-zA-Z0-9]*\\n([\\s\\S]*?)\\n```/gm", "\n$1\n");
+    //! OF_LINE: omniflux.of:318
     //! OF_LINE: omniflux.of:319
+    txt = strreplace(txt, "/\\*\\*([^*]+)\\*\\*/g", "$1");
     //! OF_LINE: omniflux.of:320
-    return "";
     //! OF_LINE: omniflux.of:321
+    txt = strreplace(txt, "/^#{1,6}\\s+(.+)$/gm", "$1");
+    //! OF_LINE: omniflux.of:322
+    return txt;
+    //! OF_LINE: omniflux.of:323
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:322
-//! OF_LINE: omniflux.of:323
 //! OF_LINE: omniflux.of:324
 //! OF_LINE: omniflux.of:325
 //! OF_LINE: omniflux.of:326
-async function detect_missing_includes(source_code, abs_path = "", compiled_map = null) {
+//! OF_LINE: omniflux.of:327
+//! OF_LINE: omniflux.of:328
+async function read_system_prompt() {
   try {
-    //! OF_LINE: omniflux.of:327
-    let missing = [];
-    //! OF_LINE: omniflux.of:328
     //! OF_LINE: omniflux.of:329
     //! OF_LINE: omniflux.of:330
-    const is_already_included = (lib_name) => {
-      //! OF_LINE: omniflux.of:331
-      if (source_code.includes(lib_name) || abs_path.endsWith(lib_name))
-        return true;
-      //! OF_LINE: omniflux.of:332
-      if (compiled_map && typeof compiled_map === "object") {
-        //! OF_LINE: omniflux.of:333
-        for (const k of Object.keys(compiled_map)) {
-          //! OF_LINE: omniflux.of:334
-          if (k.endsWith(lib_name))
-            return true;
-          //! OF_LINE: omniflux.of:335
-        }
-        //! OF_LINE: omniflux.of:336
-      }
-      //! OF_LINE: omniflux.of:337
-      return false;
-      //! OF_LINE: omniflux.of:338
-    };
+    return "";
+    //! OF_LINE: omniflux.of:331
+  } catch (err) {
+    throw err;
+  }
+}
+//! OF_LINE: omniflux.of:332
+//! OF_LINE: omniflux.of:333
+//! OF_LINE: omniflux.of:334
+//! OF_LINE: omniflux.of:335
+//! OF_LINE: omniflux.of:336
+async function detect_missing_includes(source_code, abs_path = "", compiled_map = null) {
+  try {
+    //! OF_LINE: omniflux.of:337
+    let missing = [];
+    //! OF_LINE: omniflux.of:338
     //! OF_LINE: omniflux.of:339
     //! OF_LINE: omniflux.of:340
-    //! OF_LINE: omniflux.of:341
-    //! OF_LINE: omniflux.of:342
-    if (match(source_code, "/\\b(encrypt|decrypt|base64_encode|base64encode|encodebase64|base64_decode|base64decode|decodebase64)\\s*(?:\\(|with\\b)/")) {
-      //! OF_LINE: omniflux.of:343
-      let inc_enc = false;
-      //! OF_LINE: omniflux.of:344
-      inc_enc = is_already_included("stdlib/encrypt.of");
-      //! OF_LINE: omniflux.of:345
-      if (!inc_enc) {
+    const is_already_included = (lib_name) => {
+      //! OF_LINE: omniflux.of:341
+      if (source_code.includes(lib_name) || abs_path.endsWith(lib_name)) return true;
+      //! OF_LINE: omniflux.of:342
+      if (compiled_map && typeof compiled_map === "object") {
+        //! OF_LINE: omniflux.of:343
+        for (const k of Object.keys(compiled_map)) {
+          //! OF_LINE: omniflux.of:344
+          if (k.endsWith(lib_name)) return true;
+          //! OF_LINE: omniflux.of:345
+        }
         //! OF_LINE: omniflux.of:346
-        arraypush(missing, "stdlib/encrypt.of");
-        //! OF_LINE: omniflux.of:347
       }
+      //! OF_LINE: omniflux.of:347
+      return false;
       //! OF_LINE: omniflux.of:348
-    }
+    };
     //! OF_LINE: omniflux.of:349
     //! OF_LINE: omniflux.of:350
     //! OF_LINE: omniflux.of:351
-    if (match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file|http_send_json|http_send_html|http_redirect|http_read_body_json|query_param|sse_handle_connect)\\s*(?:\\(|with\\b)/")) {
-      //! OF_LINE: omniflux.of:352
-      let inc_net = false;
+    //! OF_LINE: omniflux.of:352
+    if (match(source_code, "/\\b(encrypt|decrypt|base64_encode|base64encode|encodebase64|base64_decode|base64decode|decodebase64)\\s*(?:\\(|with\\b)/")) {
       //! OF_LINE: omniflux.of:353
-      inc_net = is_already_included("stdlib/network.of");
+      let inc_enc = false;
       //! OF_LINE: omniflux.of:354
-      if (!inc_net) {
-        //! OF_LINE: omniflux.of:355
-        arraypush(missing, "stdlib/network.of");
+      inc_enc = is_already_included("stdlib/encrypt.of");
+      //! OF_LINE: omniflux.of:355
+      if (!inc_enc) {
         //! OF_LINE: omniflux.of:356
+        arraypush(missing, "stdlib/encrypt.of");
+        //! OF_LINE: omniflux.of:357
       }
-      //! OF_LINE: omniflux.of:357
+      //! OF_LINE: omniflux.of:358
     }
-    //! OF_LINE: omniflux.of:358
     //! OF_LINE: omniflux.of:359
     //! OF_LINE: omniflux.of:360
-    if (match(source_code, "/\\b(datetime_now|datetime_format|datetimeparse|datetime_parse)\\s*(?:\\(|with\\b)/")) {
-      //! OF_LINE: omniflux.of:361
-      let inc_dt = false;
+    //! OF_LINE: omniflux.of:361
+    if (match(source_code, "/\\b(networkget|network_get|networkpost|network_post|uploadfile|upload_file|http_send_json|http_send_html|http_redirect|http_read_body_json|query_param|sse_handle_connect)\\s*(?:\\(|with\\b)/")) {
       //! OF_LINE: omniflux.of:362
-      inc_dt = is_already_included("stdlib/datetime.of");
+      let inc_net = false;
       //! OF_LINE: omniflux.of:363
-      if (!inc_dt) {
-        //! OF_LINE: omniflux.of:364
-        arraypush(missing, "stdlib/datetime.of");
+      inc_net = is_already_included("stdlib/network.of");
+      //! OF_LINE: omniflux.of:364
+      if (!inc_net) {
         //! OF_LINE: omniflux.of:365
+        arraypush(missing, "stdlib/network.of");
+        //! OF_LINE: omniflux.of:366
       }
-      //! OF_LINE: omniflux.of:366
+      //! OF_LINE: omniflux.of:367
     }
-    //! OF_LINE: omniflux.of:367
     //! OF_LINE: omniflux.of:368
     //! OF_LINE: omniflux.of:369
-    if (match(source_code, "/\\b(mysqlconnect|mysql_connect|mysqlquery|mysql_query|mysqlclose|mysql_close)\\s*(?:\\(|with\\b)/")) {
-      //! OF_LINE: omniflux.of:370
-      let inc_sql = false;
+    //! OF_LINE: omniflux.of:370
+    if (match(source_code, "/\\b(datetime_now|datetime_format|datetimeparse|datetime_parse)\\s*(?:\\(|with\\b)/")) {
       //! OF_LINE: omniflux.of:371
-      inc_sql = is_already_included("stdlib/mysql.of");
+      let inc_dt = false;
       //! OF_LINE: omniflux.of:372
-      if (!inc_sql) {
-        //! OF_LINE: omniflux.of:373
-        arraypush(missing, "stdlib/mysql.of");
+      inc_dt = is_already_included("stdlib/datetime.of");
+      //! OF_LINE: omniflux.of:373
+      if (!inc_dt) {
         //! OF_LINE: omniflux.of:374
+        arraypush(missing, "stdlib/datetime.of");
+        //! OF_LINE: omniflux.of:375
       }
-      //! OF_LINE: omniflux.of:375
+      //! OF_LINE: omniflux.of:376
     }
-    //! OF_LINE: omniflux.of:376
     //! OF_LINE: omniflux.of:377
     //! OF_LINE: omniflux.of:378
-    if (match(source_code, "/\\b(system|exec|spawn|pterminate|pwait|pstatus)\\s*(?:\\(|with\\b)/")) {
-      //! OF_LINE: omniflux.of:379
-      let inc_sys = false;
+    //! OF_LINE: omniflux.of:379
+    if (match(source_code, "/\\b(mysqlconnect|mysql_connect|mysqlquery|mysql_query|mysqlclose|mysql_close)\\s*(?:\\(|with\\b)/")) {
       //! OF_LINE: omniflux.of:380
-      inc_sys = is_already_included("stdlib/system.of");
+      let inc_sql = false;
       //! OF_LINE: omniflux.of:381
-      if (!inc_sys) {
-        //! OF_LINE: omniflux.of:382
-        arraypush(missing, "stdlib/system.of");
+      inc_sql = is_already_included("stdlib/mysql.of");
+      //! OF_LINE: omniflux.of:382
+      if (!inc_sql) {
         //! OF_LINE: omniflux.of:383
+        arraypush(missing, "stdlib/mysql.of");
+        //! OF_LINE: omniflux.of:384
       }
-      //! OF_LINE: omniflux.of:384
+      //! OF_LINE: omniflux.of:385
     }
-    //! OF_LINE: omniflux.of:385
     //! OF_LINE: omniflux.of:386
     //! OF_LINE: omniflux.of:387
-    if (match(source_code, "/\\b(xml_parse|xmlparse|xml_find|xmlfind|xml_find_one|xmlfindone|xml_attr|xmlattr|xml_text|xmltext)\\s*(?:\\(|with\\b)/")) {
-      //! OF_LINE: omniflux.of:388
-      let inc_xml = false;
+    //! OF_LINE: omniflux.of:388
+    if (match(source_code, "/\\b(system|exec|spawn|pterminate|pwait|pstatus)\\s*(?:\\(|with\\b)/")) {
       //! OF_LINE: omniflux.of:389
-      inc_xml = is_already_included("stdlib/xml.of");
+      let inc_sys = false;
       //! OF_LINE: omniflux.of:390
-      if (!inc_xml) {
-        //! OF_LINE: omniflux.of:391
-        arraypush(missing, "stdlib/xml.of");
+      inc_sys = is_already_included("stdlib/system.of");
+      //! OF_LINE: omniflux.of:391
+      if (!inc_sys) {
         //! OF_LINE: omniflux.of:392
+        arraypush(missing, "stdlib/system.of");
+        //! OF_LINE: omniflux.of:393
       }
-      //! OF_LINE: omniflux.of:393
+      //! OF_LINE: omniflux.of:394
     }
-    //! OF_LINE: omniflux.of:394
     //! OF_LINE: omniflux.of:395
-    return missing;
     //! OF_LINE: omniflux.of:396
+    //! OF_LINE: omniflux.of:397
+    if (match(source_code, "/\\b(xml_parse|xmlparse|xml_find|xmlfind|xml_find_one|xmlfindone|xml_attr|xmlattr|xml_text|xmltext)\\s*(?:\\(|with\\b)/")) {
+      //! OF_LINE: omniflux.of:398
+      let inc_xml = false;
+      //! OF_LINE: omniflux.of:399
+      inc_xml = is_already_included("stdlib/xml.of");
+      //! OF_LINE: omniflux.of:400
+      if (!inc_xml) {
+        //! OF_LINE: omniflux.of:401
+        arraypush(missing, "stdlib/xml.of");
+        //! OF_LINE: omniflux.of:402
+      }
+      //! OF_LINE: omniflux.of:403
+    }
+    //! OF_LINE: omniflux.of:404
+    //! OF_LINE: omniflux.of:405
+    return missing;
+    //! OF_LINE: omniflux.of:406
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:397
-//! OF_LINE: omniflux.of:398
-//! OF_LINE: omniflux.of:399
-//! OF_LINE: omniflux.of:400
-//! OF_LINE: omniflux.of:401
+//! OF_LINE: omniflux.of:407
+//! OF_LINE: omniflux.of:408
+//! OF_LINE: omniflux.of:409
+//! OF_LINE: omniflux.of:410
+//! OF_LINE: omniflux.of:411
 async function ai_compile_file(cfg, src_path, target_js, runtime_error = null) {
   try {
-    //! OF_LINE: omniflux.of:402
+    //! OF_LINE: omniflux.of:412
     let source_code = fileread(src_path);
-    //! OF_LINE: omniflux.of:403
+    //! OF_LINE: omniflux.of:413
     let missing_libs = await detect_missing_includes(source_code, src_path);
-    //! OF_LINE: omniflux.of:404
-    let has_directives = match(source_code, "/(?:^|\\n)\\s*>>>/");
-    //! OF_LINE: omniflux.of:405
-    //! OF_LINE: omniflux.of:406
-    print("\x1B[1;33m[OmniFlux AI Compiler]: Initiating AI compilation for %s...\x1B[0m", src_path);
-    //! OF_LINE: omniflux.of:407
-    //! OF_LINE: omniflux.of:408
-    let prompt_addition = "";
-    //! OF_LINE: omniflux.of:409
-    if (len(missing_libs) > 0) {
-      //! OF_LINE: omniflux.of:410
-      let lib_list = arrayjoin(missing_libs, ", ");
-      //! OF_LINE: omniflux.of:411
-      print("\x1B[1;33m[OmniFlux AI Compiler]: Detected missing library includes: %s\x1B[0m", lib_list);
-      //! OF_LINE: omniflux.of:412
-      prompt_addition = "\n\nNOTE: The code uses functions from the following standard libraries but is missing their include statements: " + lib_list + '.\nYou MUST prepend the appropriate include directive(s) (e.g. include "' + missing_libs[0] + '") to the top of the OmniFlux source code, and you MUST return BOTH the [OmniFlux Source] block (containing the healed OmniFlux code) and the [OmniFlux Ready] block (containing the compiled JavaScript code).';
-      //! OF_LINE: omniflux.of:413
-    }
     //! OF_LINE: omniflux.of:414
-    if (has_directives) {
-      //! OF_LINE: omniflux.of:415
-      print("\x1B[1;33m[OmniFlux AI Compiler]: Detected AI directives (>>> / ai() / todo()).\x1B[0m");
-      //! OF_LINE: omniflux.of:416
-      prompt_addition = prompt_addition + "\n\nNOTE: The code contains AI line-level directives (>>>) or ai()/todo() function calls. You MUST replace them with valid OmniFlux statements implementing the requested behavior in the [OmniFlux Source] block and compile them to JavaScript in the [OmniFlux Ready] block.";
-      //! OF_LINE: omniflux.of:417
-    }
+    let has_directives = match(source_code, "/(?:^|\\n)\\s*>>>/");
+    //! OF_LINE: omniflux.of:415
+    //! OF_LINE: omniflux.of:416
+    print("\x1B[1;33m[OmniFlux AI Compiler]: Initiating AI compilation for %s...\x1B[0m", src_path);
+    //! OF_LINE: omniflux.of:417
     //! OF_LINE: omniflux.of:418
-    if (runtime_error != null && runtime_error != "") {
-      //! OF_LINE: omniflux.of:419
-      print("\x1B[1;33m[OmniFlux AI Compiler]: Passing runtime error context to AI: %s\x1B[0m", runtime_error);
+    let prompt_addition = "";
+    //! OF_LINE: omniflux.of:419
+    if (len(missing_libs) > 0) {
       //! OF_LINE: omniflux.of:420
-      prompt_addition = prompt_addition + "\n\nCRITICAL: A compiler/runtime error occurred when executing this code:\n" + runtime_error + "\nPlease fix this error in the OmniFlux code (such as adding missing include statements, fixing variables, typos, missing 'ref' keywords, or syntax errors). You MUST return BOTH the [OmniFlux Source] block (containing the healed OmniFlux code) and the [OmniFlux Ready] block (containing the compiled JavaScript code).";
+      let lib_list = arrayjoin(missing_libs, ", ");
       //! OF_LINE: omniflux.of:421
+      print("\x1B[1;33m[OmniFlux AI Compiler]: Detected missing library includes: %s\x1B[0m", lib_list);
+      //! OF_LINE: omniflux.of:422
+      prompt_addition = "\n\nNOTE: The code uses functions from the following standard libraries but is missing their include statements: " + lib_list + '.\nYou MUST prepend the appropriate include directive(s) (e.g. include "' + missing_libs[0] + '") to the top of the OmniFlux source code, and you MUST return BOTH the [OmniFlux Source] block (containing the healed OmniFlux code) and the [OmniFlux Ready] block (containing the compiled JavaScript code).';
+      //! OF_LINE: omniflux.of:423
     }
-    //! OF_LINE: omniflux.of:422
-    //! OF_LINE: omniflux.of:423
-    let messages = [
-      //! OF_LINE: omniflux.of:424
-      { role: "user", content: "Please compile this OmniFlux code:" + prompt_addition + "\n\n" + source_code }
+    //! OF_LINE: omniflux.of:424
+    if (has_directives) {
       //! OF_LINE: omniflux.of:425
-    ];
-    //! OF_LINE: omniflux.of:426
-    //! OF_LINE: omniflux.of:427
-    let done = false;
+      print("\x1B[1;33m[OmniFlux AI Compiler]: Detected AI directives (>>> / ai() / todo()).\x1B[0m");
+      //! OF_LINE: omniflux.of:426
+      prompt_addition = prompt_addition + "\n\nNOTE: The code contains AI line-level directives (>>>) or ai()/todo() function calls. You MUST replace them with valid OmniFlux statements implementing the requested behavior in the [OmniFlux Source] block and compile them to JavaScript in the [OmniFlux Ready] block.";
+      //! OF_LINE: omniflux.of:427
+    }
     //! OF_LINE: omniflux.of:428
-    while (!done) {
+    if (runtime_error != null && runtime_error != "") {
       //! OF_LINE: omniflux.of:429
-      print("\x1B[1;36m[OmniFlux AI Compiler]: Waiting for AI resolution...\x1B[0m");
+      print("\x1B[1;33m[OmniFlux AI Compiler]: Passing runtime error context to AI: %s\x1B[0m", runtime_error);
       //! OF_LINE: omniflux.of:430
-      let ai_response = await send_ai_request(cfg, messages);
+      prompt_addition = prompt_addition + "\n\nCRITICAL: A compiler/runtime error occurred when executing this code:\n" + runtime_error + "\nPlease fix this error in the OmniFlux code (such as adding missing include statements, fixing variables, typos, missing 'ref' keywords, or syntax errors). You MUST return BOTH the [OmniFlux Source] block (containing the healed OmniFlux code) and the [OmniFlux Ready] block (containing the compiled JavaScript code).";
       //! OF_LINE: omniflux.of:431
-      if (ai_response == null) {
-        //! OF_LINE: omniflux.of:432
-        print("\x1B[1;31m[OmniFlux AI Error]: AI request failed for %s.\x1B[0m", src_path);
-        //! OF_LINE: omniflux.of:433
-        return false;
-        //! OF_LINE: omniflux.of:434
-      }
+    }
+    //! OF_LINE: omniflux.of:432
+    //! OF_LINE: omniflux.of:433
+    let messages = [
+      //! OF_LINE: omniflux.of:434
+      { role: "user", content: "Please compile this OmniFlux code:" + prompt_addition + "\n\n" + source_code }
       //! OF_LINE: omniflux.of:435
-      //! OF_LINE: omniflux.of:436
-      if (match(ai_response, "/\\[OmniFlux Question\\]:/")) {
-        //! OF_LINE: omniflux.of:437
-        print("%s", await format_chat_response(ai_response));
-        //! OF_LINE: omniflux.of:438
-        if (cfg.verbose) {
-          //! OF_LINE: omniflux.of:439
-          await print_verbose_usage(cfg.last_verbose_data, cfg.last_elapsed);
-          //! OF_LINE: omniflux.of:440
-        }
-        //! OF_LINE: omniflux.of:441
-        let user_answer = await input("Your response > ");
+    ];
+    //! OF_LINE: omniflux.of:436
+    //! OF_LINE: omniflux.of:437
+    let done = false;
+    //! OF_LINE: omniflux.of:438
+    while (!done) {
+      //! OF_LINE: omniflux.of:439
+      print("\x1B[1;36m[OmniFlux AI Compiler]: Waiting for AI resolution...\x1B[0m");
+      //! OF_LINE: omniflux.of:440
+      let ai_response = await send_ai_request(cfg, messages);
+      //! OF_LINE: omniflux.of:441
+      if (ai_response == null) {
         //! OF_LINE: omniflux.of:442
-        arraypush(messages, { role: "assistant", content: ai_response });
+        print("\x1B[1;31m[OmniFlux AI Error]: AI request failed for %s.\x1B[0m", src_path);
         //! OF_LINE: omniflux.of:443
-        arraypush(messages, { role: "user", content: user_answer });
+        return false;
         //! OF_LINE: omniflux.of:444
-      } else {
-        //! OF_LINE: omniflux.of:445
-        //! OF_LINE: omniflux.of:446
-        let updated_source = null;
+      }
+      //! OF_LINE: omniflux.of:445
+      //! OF_LINE: omniflux.of:446
+      if (match(ai_response, "/\\[OmniFlux Question\\]:/")) {
         //! OF_LINE: omniflux.of:447
+        print("%s", await format_chat_response(ai_response));
         //! OF_LINE: omniflux.of:448
-        const source_marker = "[OmniFlux Source]";
-        //! OF_LINE: omniflux.of:449
-        const ready_marker = "[OmniFlux Ready]";
-        //! OF_LINE: omniflux.of:450
-        const s_idx = ai_response.indexOf(source_marker);
-        //! OF_LINE: omniflux.of:451
-        const r_idx = ai_response.indexOf(ready_marker);
-        //! OF_LINE: omniflux.of:452
-        if (s_idx !== -1 && r_idx !== -1 && s_idx < r_idx) {
-          //! OF_LINE: omniflux.of:453
-          let content = ai_response.substring(s_idx + source_marker.length, r_idx).trim();
-          //! OF_LINE: omniflux.of:454
-          content = content.replace(new RegExp("^\\x60{3}(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\x0a?", "i"), "");
-          //! OF_LINE: omniflux.of:455
-          content = content.replace(new RegExp("\\x0a?\\x60{3}\\s*$", "i"), "").trim();
-          //! OF_LINE: omniflux.of:456
-          updated_source = content;
-          //! OF_LINE: omniflux.of:457
-        } else if (s_idx !== -1 && r_idx === -1) {
-          //! OF_LINE: omniflux.of:458
-          let content = ai_response.substring(s_idx + source_marker.length).trim();
-          //! OF_LINE: omniflux.of:459
-          content = content.replace(new RegExp("^\\x60{3}(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\x0a?", "i"), "");
-          //! OF_LINE: omniflux.of:460
-          content = content.replace(new RegExp("\\x0a?\\x60{3}\\s*$", "i"), "").trim();
-          //! OF_LINE: omniflux.of:461
-          updated_source = content;
-          //! OF_LINE: omniflux.of:462
+        if (cfg.verbose) {
+          //! OF_LINE: omniflux.of:449
+          await print_verbose_usage(cfg.last_verbose_data, cfg.last_elapsed);
+          //! OF_LINE: omniflux.of:450
         }
-        //! OF_LINE: omniflux.of:463
-        //! OF_LINE: omniflux.of:464
-        //! OF_LINE: omniflux.of:465
-        if (updated_source != null && updated_source != "") {
+        //! OF_LINE: omniflux.of:451
+        let user_answer = await input("Your response > ");
+        //! OF_LINE: omniflux.of:452
+        arraypush(messages, { role: "assistant", content: ai_response });
+        //! OF_LINE: omniflux.of:453
+        arraypush(messages, { role: "user", content: user_answer });
+        //! OF_LINE: omniflux.of:454
+      } else {
+        //! OF_LINE: omniflux.of:455
+        //! OF_LINE: omniflux.of:456
+        let updated_source = null;
+        //! OF_LINE: omniflux.of:457
+        //! OF_LINE: omniflux.of:458
+        const source_marker = "[OmniFlux Source]";
+        //! OF_LINE: omniflux.of:459
+        const ready_marker = "[OmniFlux Ready]";
+        //! OF_LINE: omniflux.of:460
+        const s_idx = ai_response.indexOf(source_marker);
+        //! OF_LINE: omniflux.of:461
+        const r_idx = ai_response.indexOf(ready_marker);
+        //! OF_LINE: omniflux.of:462
+        if (s_idx !== -1 && r_idx !== -1 && s_idx < r_idx) {
+          //! OF_LINE: omniflux.of:463
+          let content = ai_response.substring(s_idx + source_marker.length, r_idx).trim();
+          //! OF_LINE: omniflux.of:464
+          content = content.replace(new RegExp("^\\x60{3}(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\x0a?", "i"), "");
+          //! OF_LINE: omniflux.of:465
+          content = content.replace(new RegExp("\\x0a?\\x60{3}\\s*$", "i"), "").trim();
           //! OF_LINE: omniflux.of:466
-          let original_len = len(source_code);
+          updated_source = content;
           //! OF_LINE: omniflux.of:467
-          let updated_len = len(updated_source);
+        } else if (s_idx !== -1 && r_idx === -1) {
           //! OF_LINE: omniflux.of:468
+          let content = ai_response.substring(s_idx + source_marker.length).trim();
           //! OF_LINE: omniflux.of:469
-          let is_suspicious = false;
+          content = content.replace(new RegExp("^\\x60{3}(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\x0a?", "i"), "");
           //! OF_LINE: omniflux.of:470
-          if (original_len > 100) {
-            //! OF_LINE: omniflux.of:471
-            if (updated_len < original_len * 0.85) {
-              //! OF_LINE: omniflux.of:472
-              is_suspicious = true;
-              //! OF_LINE: omniflux.of:473
-            }
-            //! OF_LINE: omniflux.of:474
-          }
-          //! OF_LINE: omniflux.of:475
+          content = content.replace(new RegExp("\\x0a?\\x60{3}\\s*$", "i"), "").trim();
+          //! OF_LINE: omniflux.of:471
+          updated_source = content;
+          //! OF_LINE: omniflux.of:472
+        }
+        //! OF_LINE: omniflux.of:473
+        //! OF_LINE: omniflux.of:474
+        //! OF_LINE: omniflux.of:475
+        if (updated_source != null && updated_source != "") {
           //! OF_LINE: omniflux.of:476
-          let orig_has_start = match(source_code, "/\\bon\\s+start\\b/i");
+          let original_len = len(source_code);
           //! OF_LINE: omniflux.of:477
-          let upd_has_start = match(updated_source, "/\\bon\\s+start\\b/i");
+          let updated_len = len(updated_source);
           //! OF_LINE: omniflux.of:478
-          if (orig_has_start && !upd_has_start) {
-            //! OF_LINE: omniflux.of:479
-            is_suspicious = true;
-            //! OF_LINE: omniflux.of:480
-          }
-          //! OF_LINE: omniflux.of:481
-          //! OF_LINE: omniflux.of:482
-          if (is_suspicious) {
-            //! OF_LINE: omniflux.of:483
-            print("\x1B[1;31m[OmniFlux AI Warning]: AI healed code is suspiciously shorter than original file (%d vs %d chars) or missing key blocks. Skipping automatic source file overwrite to prevent truncation.\x1B[0m", original_len, updated_len);
+          //! OF_LINE: omniflux.of:479
+          let is_suspicious = false;
+          //! OF_LINE: omniflux.of:480
+          if (original_len > 100) {
+            //! OF_LINE: omniflux.of:481
+            if (updated_len < original_len * 0.85) {
+              //! OF_LINE: omniflux.of:482
+              is_suspicious = true;
+              //! OF_LINE: omniflux.of:483
+            }
             //! OF_LINE: omniflux.of:484
+          }
+          //! OF_LINE: omniflux.of:485
+          //! OF_LINE: omniflux.of:486
+          let orig_has_start = match(source_code, "/\\bon\\s+start\\b/i");
+          //! OF_LINE: omniflux.of:487
+          let upd_has_start = match(updated_source, "/\\bon\\s+start\\b/i");
+          //! OF_LINE: omniflux.of:488
+          if (orig_has_start && !upd_has_start) {
+            //! OF_LINE: omniflux.of:489
+            is_suspicious = true;
+            //! OF_LINE: omniflux.of:490
+          }
+          //! OF_LINE: omniflux.of:491
+          //! OF_LINE: omniflux.of:492
+          if (is_suspicious) {
+            //! OF_LINE: omniflux.of:493
+            print("\x1B[1;31m[OmniFlux AI Warning]: AI healed code is suspiciously shorter than original file (%d vs %d chars) or missing key blocks. Skipping automatic source file overwrite to prevent truncation.\x1B[0m", original_len, updated_len);
+            //! OF_LINE: omniflux.of:494
           } else {
-            //! OF_LINE: omniflux.of:485
-            //! OF_LINE: omniflux.of:486
+            //! OF_LINE: omniflux.of:495
+            //! OF_LINE: omniflux.of:496
             try {
-              //! OF_LINE: omniflux.of:487
+              //! OF_LINE: omniflux.of:497
               require("fs").copyFileSync(src_path, src_path + ".bak");
-              //! OF_LINE: omniflux.of:488
+              //! OF_LINE: omniflux.of:498
             } catch (e) {
             }
-            //! OF_LINE: omniflux.of:489
-            //! OF_LINE: omniflux.of:490
+            //! OF_LINE: omniflux.of:499
+            //! OF_LINE: omniflux.of:500
             filewrite(src_path, updated_source);
-            //! OF_LINE: omniflux.of:491
+            //! OF_LINE: omniflux.of:501
             print("\x1B[1;32m[OmniFlux AI Compiler]: Source file '%s' healed and updated successfully! (Backup saved to .bak)\x1B[0m", pathbasename(src_path));
-            //! OF_LINE: omniflux.of:492
+            //! OF_LINE: omniflux.of:502
             if (cfg != null) {
-              //! OF_LINE: omniflux.of:493
+              //! OF_LINE: omniflux.of:503
               cfg.was_healed = true;
-              //! OF_LINE: omniflux.of:494
+              //! OF_LINE: omniflux.of:504
             }
-            //! OF_LINE: omniflux.of:495
+            //! OF_LINE: omniflux.of:505
           }
-          //! OF_LINE: omniflux.of:496
-        } else {
-          //! OF_LINE: omniflux.of:497
-          print("\x1B[1;33m[OmniFlux AI Notice]: AI did not return [OmniFlux Source] section. Source file was not modified.\x1B[0m");
-          //! OF_LINE: omniflux.of:498
-        }
-        //! OF_LINE: omniflux.of:499
-        //! OF_LINE: omniflux.of:500
-        //! OF_LINE: omniflux.of:501
-        let js_code = ai_response;
-        //! OF_LINE: omniflux.of:502
-        //! OF_LINE: omniflux.of:503
-        const ready_marker2 = "[OmniFlux Ready]";
-        //! OF_LINE: omniflux.of:504
-        const r_idx2 = ai_response.indexOf(ready_marker2);
-        //! OF_LINE: omniflux.of:505
-        if (r_idx2 !== -1) {
           //! OF_LINE: omniflux.of:506
-          js_code = ai_response.substring(r_idx2 + ready_marker2.length).trim();
-          //! OF_LINE: omniflux.of:507
-        }
-        //! OF_LINE: omniflux.of:508
-        js_code = js_code.replace(new RegExp("^\\x60{3}(?:javascript|js|[a-zA-Z0-9]*)\\s*\\n?", "i"), "");
-        //! OF_LINE: omniflux.of:509
-        const end_fence = js_code.indexOf("\n" + String.fromCharCode(96).repeat(3));
-        //! OF_LINE: omniflux.of:510
-        if (end_fence !== -1) {
-          //! OF_LINE: omniflux.of:511
-          js_code = js_code.substring(0, end_fence).trim();
-          //! OF_LINE: omniflux.of:512
         } else {
-          //! OF_LINE: omniflux.of:513
-          js_code = js_code.replace(new RegExp("\\n?\\x60{3}\\s*$", "i"), "").trim();
-          //! OF_LINE: omniflux.of:514
+          //! OF_LINE: omniflux.of:507
+          print("\x1B[1;33m[OmniFlux AI Notice]: AI did not return [OmniFlux Source] section. Source file was not modified.\x1B[0m");
+          //! OF_LINE: omniflux.of:508
         }
+        //! OF_LINE: omniflux.of:509
+        //! OF_LINE: omniflux.of:510
+        //! OF_LINE: omniflux.of:511
+        let js_code = ai_response;
+        //! OF_LINE: omniflux.of:512
+        //! OF_LINE: omniflux.of:513
+        const ready_marker2 = "[OmniFlux Ready]";
+        //! OF_LINE: omniflux.of:514
+        const r_idx2 = ai_response.indexOf(ready_marker2);
         //! OF_LINE: omniflux.of:515
-        //! OF_LINE: omniflux.of:516
-        //! OF_LINE: omniflux.of:517
-        let dir = pathdirname(target_js);
+        if (r_idx2 !== -1) {
+          //! OF_LINE: omniflux.of:516
+          js_code = ai_response.substring(r_idx2 + ready_marker2.length).trim();
+          //! OF_LINE: omniflux.of:517
+        }
         //! OF_LINE: omniflux.of:518
-        dircreate(dir);
+        js_code = js_code.replace(new RegExp("^\\x60{3}(?:javascript|js|[a-zA-Z0-9]*)\\s*\\n?", "i"), "");
         //! OF_LINE: omniflux.of:519
-        filewrite(target_js, js_code);
+        const end_fence = js_code.indexOf("\n" + String.fromCharCode(96).repeat(3));
         //! OF_LINE: omniflux.of:520
+        if (end_fence !== -1) {
+          //! OF_LINE: omniflux.of:521
+          js_code = js_code.substring(0, end_fence).trim();
+          //! OF_LINE: omniflux.of:522
+        } else {
+          //! OF_LINE: omniflux.of:523
+          js_code = js_code.replace(new RegExp("\\n?\\x60{3}\\s*$", "i"), "").trim();
+          //! OF_LINE: omniflux.of:524
+        }
+        //! OF_LINE: omniflux.of:525
+        //! OF_LINE: omniflux.of:526
+        //! OF_LINE: omniflux.of:527
+        let dir = pathdirname(target_js);
+        //! OF_LINE: omniflux.of:528
+        dircreate(dir);
+        //! OF_LINE: omniflux.of:529
+        filewrite(target_js, js_code);
+        //! OF_LINE: omniflux.of:530
         print("\x1B[1;32m[OmniFlux AI Compiler]: Target JavaScript successfully generated -> %s\x1B[0m", target_js);
-        //! OF_LINE: omniflux.of:521
+        //! OF_LINE: omniflux.of:531
         done = true;
-        //! OF_LINE: omniflux.of:522
+        //! OF_LINE: omniflux.of:532
         return true;
-        //! OF_LINE: omniflux.of:523
+        //! OF_LINE: omniflux.of:533
       }
-      //! OF_LINE: omniflux.of:524
+      //! OF_LINE: omniflux.of:534
     }
-    //! OF_LINE: omniflux.of:525
+    //! OF_LINE: omniflux.of:535
     return true;
-    //! OF_LINE: omniflux.of:526
+    //! OF_LINE: omniflux.of:536
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:527
-//! OF_LINE: omniflux.of:528
-//! OF_LINE: omniflux.of:529
-//! OF_LINE: omniflux.of:530
-//! OF_LINE: omniflux.of:531
+//! OF_LINE: omniflux.of:537
+//! OF_LINE: omniflux.of:538
+//! OF_LINE: omniflux.of:539
+//! OF_LINE: omniflux.of:540
+//! OF_LINE: omniflux.of:541
 async function interactive_chat(cfg) {
   try {
-    //! OF_LINE: omniflux.of:532
+    //! OF_LINE: omniflux.of:542
     let messages = [];
-    //! OF_LINE: omniflux.of:533
-    //! OF_LINE: omniflux.of:534
+    //! OF_LINE: omniflux.of:543
+    //! OF_LINE: omniflux.of:544
     print("=== OmniFlux Interactive Compiler ===");
-    //! OF_LINE: omniflux.of:535
+    //! OF_LINE: omniflux.of:545
     print("Type a file name (e.g., script.of) to compile it,");
-    //! OF_LINE: omniflux.of:536
+    //! OF_LINE: omniflux.of:546
     print("or just type a message to chat with the compiler.");
-    //! OF_LINE: omniflux.of:537
+    //! OF_LINE: omniflux.of:547
     print("Type 'exit' or 'quit' to exit.");
-    //! OF_LINE: omniflux.of:538
+    //! OF_LINE: omniflux.of:548
     print("");
-    //! OF_LINE: omniflux.of:539
-    //! OF_LINE: omniflux.of:540
+    //! OF_LINE: omniflux.of:549
+    //! OF_LINE: omniflux.of:550
     while (true) {
-      //! OF_LINE: omniflux.of:541
+      //! OF_LINE: omniflux.of:551
       let user_input = await input("OmniFlux > ");
-      //! OF_LINE: omniflux.of:542
+      //! OF_LINE: omniflux.of:552
       if (user_input == null || user_input == "") {
-        //! OF_LINE: omniflux.of:543
+        //! OF_LINE: omniflux.of:553
         continue;
-        //! OF_LINE: omniflux.of:544
+        //! OF_LINE: omniflux.of:554
       }
-      //! OF_LINE: omniflux.of:545
+      //! OF_LINE: omniflux.of:555
       if (user_input == "exit" || user_input == "quit") {
-        //! OF_LINE: omniflux.of:546
+        //! OF_LINE: omniflux.of:556
         break;
-        //! OF_LINE: omniflux.of:547
+        //! OF_LINE: omniflux.of:557
       }
-      //! OF_LINE: omniflux.of:548
+      //! OF_LINE: omniflux.of:558
       if (user_input == "run") {
-        //! OF_LINE: omniflux.of:549
-        if (fileexists("sandbox.of")) {
-          //! OF_LINE: omniflux.of:550
-          let br = await build_once("sandbox.of", false, false, cfg);
-          //! OF_LINE: omniflux.of:551
-          if (br.ok) {
-            //! OF_LINE: omniflux.of:552
-            let chat_out = await system(br.output);
-            //! OF_LINE: omniflux.of:553
-            printf("%s", chat_out);
-            //! OF_LINE: omniflux.of:554
-          }
-          //! OF_LINE: omniflux.of:555
-        } else {
-          //! OF_LINE: omniflux.of:556
-          print("Error: No code found in sandbox.of. Please ask the compiler to generate some code first!");
-          //! OF_LINE: omniflux.of:557
-          print("");
-          //! OF_LINE: omniflux.of:558
-        }
         //! OF_LINE: omniflux.of:559
-        continue;
-        //! OF_LINE: omniflux.of:560
-      }
-      //! OF_LINE: omniflux.of:561
-      if (fileexists(user_input)) {
-        //! OF_LINE: omniflux.of:562
-        let fbr = await build_once(user_input, false, false, cfg);
-        //! OF_LINE: omniflux.of:563
-        if (fbr.ok) {
-          //! OF_LINE: omniflux.of:564
-          let fout = await system(fbr.output);
+        if (fileexists("sandbox.of")) {
+          //! OF_LINE: omniflux.of:560
+          let br = await build_once("sandbox.of", false, false, cfg);
+          //! OF_LINE: omniflux.of:561
+          if (br.ok) {
+            //! OF_LINE: omniflux.of:562
+            let chat_out = await system(br.output);
+            //! OF_LINE: omniflux.of:563
+            printf("%s", chat_out);
+            //! OF_LINE: omniflux.of:564
+          }
           //! OF_LINE: omniflux.of:565
-          printf("%s", fout);
+        } else {
           //! OF_LINE: omniflux.of:566
+          print("Error: No code found in sandbox.of. Please ask the compiler to generate some code first!");
+          //! OF_LINE: omniflux.of:567
+          print("");
+          //! OF_LINE: omniflux.of:568
         }
-        //! OF_LINE: omniflux.of:567
+        //! OF_LINE: omniflux.of:569
         continue;
-        //! OF_LINE: omniflux.of:568
+        //! OF_LINE: omniflux.of:570
       }
-      //! OF_LINE: omniflux.of:569
-      //! OF_LINE: omniflux.of:570
-      arraypush(messages, { role: "user", content: user_input });
       //! OF_LINE: omniflux.of:571
-      print("Thinking...");
-      //! OF_LINE: omniflux.of:572
-      let response = await send_ai_request(cfg, messages);
-      //! OF_LINE: omniflux.of:573
-      if (response == null) {
-        //! OF_LINE: omniflux.of:574
-        print("Error: AI request failed.");
-        //! OF_LINE: omniflux.of:575
+      if (fileexists(user_input)) {
+        //! OF_LINE: omniflux.of:572
+        let fbr = await build_once(user_input, false, false, cfg);
+        //! OF_LINE: omniflux.of:573
+        if (fbr.ok) {
+          //! OF_LINE: omniflux.of:574
+          let fout = await system(fbr.output);
+          //! OF_LINE: omniflux.of:575
+          printf("%s", fout);
+          //! OF_LINE: omniflux.of:576
+        }
+        //! OF_LINE: omniflux.of:577
         continue;
-        //! OF_LINE: omniflux.of:576
+        //! OF_LINE: omniflux.of:578
       }
-      //! OF_LINE: omniflux.of:577
-      //! OF_LINE: omniflux.of:578
-      print("");
       //! OF_LINE: omniflux.of:579
-      print("%s", await format_chat_response(response));
       //! OF_LINE: omniflux.of:580
-      print("");
+      arraypush(messages, { role: "user", content: user_input });
       //! OF_LINE: omniflux.of:581
+      print("Thinking...");
       //! OF_LINE: omniflux.of:582
+      let response = await send_ai_request(cfg, messages);
       //! OF_LINE: omniflux.of:583
-      let code_m = match(response, "/```(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\n([\\s\\S]*?)\\n```/");
-      //! OF_LINE: omniflux.of:584
-      let code_saved = false;
-      //! OF_LINE: omniflux.of:585
-      if (code_m) {
+      if (response == null) {
+        //! OF_LINE: omniflux.of:584
+        print("Error: AI request failed.");
+        //! OF_LINE: omniflux.of:585
+        continue;
         //! OF_LINE: omniflux.of:586
-        filewrite("sandbox.of", code_m[0]);
-        //! OF_LINE: omniflux.of:587
-        code_saved = true;
-        //! OF_LINE: omniflux.of:588
       }
+      //! OF_LINE: omniflux.of:587
+      //! OF_LINE: omniflux.of:588
+      print("");
       //! OF_LINE: omniflux.of:589
-      if (code_saved) {
-        //! OF_LINE: omniflux.of:590
-        print("\x1B[1;32m[Code saved to sandbox.of. Type 'run' to execute it!]\x1B[0m");
-        //! OF_LINE: omniflux.of:591
-        print("");
-        //! OF_LINE: omniflux.of:592
-      }
+      print("%s", await format_chat_response(response));
+      //! OF_LINE: omniflux.of:590
+      print("");
+      //! OF_LINE: omniflux.of:591
+      //! OF_LINE: omniflux.of:592
       //! OF_LINE: omniflux.of:593
+      let code_m = match(response, "/```(?:omniflux|of|[a-zA-Z0-9]*)\\s*\\n([\\s\\S]*?)\\n```/");
       //! OF_LINE: omniflux.of:594
-      if (cfg.verbose) {
-        //! OF_LINE: omniflux.of:595
-        await print_verbose_usage(cfg.last_verbose_data, cfg.last_elapsed);
+      let code_saved = false;
+      //! OF_LINE: omniflux.of:595
+      if (code_m) {
         //! OF_LINE: omniflux.of:596
+        filewrite("sandbox.of", code_m[0]);
+        //! OF_LINE: omniflux.of:597
+        code_saved = true;
+        //! OF_LINE: omniflux.of:598
       }
-      //! OF_LINE: omniflux.of:597
-      //! OF_LINE: omniflux.of:598
-      arraypush(messages, { role: "assistant", content: response });
       //! OF_LINE: omniflux.of:599
+      if (code_saved) {
+        //! OF_LINE: omniflux.of:600
+        print("\x1B[1;32m[Code saved to sandbox.of. Type 'run' to execute it!]\x1B[0m");
+        //! OF_LINE: omniflux.of:601
+        print("");
+        //! OF_LINE: omniflux.of:602
+      }
+      //! OF_LINE: omniflux.of:603
+      //! OF_LINE: omniflux.of:604
+      if (cfg.verbose) {
+        //! OF_LINE: omniflux.of:605
+        await print_verbose_usage(cfg.last_verbose_data, cfg.last_elapsed);
+        //! OF_LINE: omniflux.of:606
+      }
+      //! OF_LINE: omniflux.of:607
+      //! OF_LINE: omniflux.of:608
+      arraypush(messages, { role: "assistant", content: response });
+      //! OF_LINE: omniflux.of:609
     }
-    //! OF_LINE: omniflux.of:600
+    //! OF_LINE: omniflux.of:610
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:601
-//! OF_LINE: omniflux.of:602
-//! OF_LINE: omniflux.of:603
-//! OF_LINE: omniflux.of:604
-//! OF_LINE: omniflux.of:605
+//! OF_LINE: omniflux.of:611
+//! OF_LINE: omniflux.of:612
+//! OF_LINE: omniflux.of:613
+//! OF_LINE: omniflux.of:614
+//! OF_LINE: omniflux.of:615
 async function read_runtime() {
   try {
-    //! OF_LINE: omniflux.of:606
+    //! OF_LINE: omniflux.of:616
     let parent_dir = pathdirname(scriptdir());
-    //! OF_LINE: omniflux.of:607
-    let candidates = [
-      //! OF_LINE: omniflux.of:608
-      pathjoin(scriptdir(), "runtime.js"),
-      //! OF_LINE: omniflux.of:609
-      pathjoin(scriptdir(), "OmniFlux/runtime.js"),
-      //! OF_LINE: omniflux.of:610
-      pathjoin(parent_dir, "runtime.js"),
-      //! OF_LINE: omniflux.of:611
-      pathjoin(parent_dir, "OmniFlux/runtime.js"),
-      //! OF_LINE: omniflux.of:612
-      "/usr/local/share/omniflux/runtime.js",
-      //! OF_LINE: omniflux.of:613
-      "/usr/local/share/omniflux/OmniFlux/runtime.js",
-      //! OF_LINE: omniflux.of:614
-      "/usr/share/omniflux/runtime.js",
-      //! OF_LINE: omniflux.of:615
-      "/usr/share/omniflux/OmniFlux/runtime.js"
-      //! OF_LINE: omniflux.of:616
-    ];
     //! OF_LINE: omniflux.of:617
-    for (let path of candidates) {
+    let candidates = [
       //! OF_LINE: omniflux.of:618
-      if (fileexists(path)) {
-        //! OF_LINE: omniflux.of:619
-        return fileread(path);
-        //! OF_LINE: omniflux.of:620
-      }
+      pathjoin(scriptdir(), "runtime.js"),
+      //! OF_LINE: omniflux.of:619
+      pathjoin(scriptdir(), "OmniFlux/runtime.js"),
+      //! OF_LINE: omniflux.of:620
+      pathjoin(parent_dir, "runtime.js"),
       //! OF_LINE: omniflux.of:621
+      pathjoin(parent_dir, "OmniFlux/runtime.js"),
+      //! OF_LINE: omniflux.of:622
+      "/usr/local/share/omniflux/runtime.js",
+      //! OF_LINE: omniflux.of:623
+      "/usr/local/share/omniflux/OmniFlux/runtime.js",
+      //! OF_LINE: omniflux.of:624
+      "/usr/share/omniflux/runtime.js",
+      //! OF_LINE: omniflux.of:625
+      "/usr/share/omniflux/OmniFlux/runtime.js"
+      //! OF_LINE: omniflux.of:626
+    ];
+    //! OF_LINE: omniflux.of:627
+    for (let path of candidates) {
+      //! OF_LINE: omniflux.of:628
+      if (fileexists(path)) {
+        //! OF_LINE: omniflux.of:629
+        return fileread(path);
+        //! OF_LINE: omniflux.of:630
+      }
+      //! OF_LINE: omniflux.of:631
     }
-    //! OF_LINE: omniflux.of:622
+    //! OF_LINE: omniflux.of:632
     print("Error: Cannot find OmniFlux runtime.js");
-    //! OF_LINE: omniflux.of:623
+    //! OF_LINE: omniflux.of:633
     exit(1);
-    //! OF_LINE: omniflux.of:624
+    //! OF_LINE: omniflux.of:634
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:625
-//! OF_LINE: omniflux.of:626
-//! OF_LINE: omniflux.of:627
-//! OF_LINE: omniflux.of:628
-//! OF_LINE: omniflux.of:629
+//! OF_LINE: omniflux.of:635
+//! OF_LINE: omniflux.of:636
+//! OF_LINE: omniflux.of:637
+//! OF_LINE: omniflux.of:638
+//! OF_LINE: omniflux.of:639
 async function compile_file(abs_path, runtime_js, global_user_tasks, compiled_map = null) {
   try {
-    //! OF_LINE: omniflux.of:630
-    let raw = fileread(abs_path);
-    //! OF_LINE: omniflux.of:631
-    let filename = pathbasename(abs_path);
-    //! OF_LINE: omniflux.of:632
-    //! OF_LINE: omniflux.of:633
-    //! OF_LINE: omniflux.of:634
-    let content = await strip_comments(raw);
-    //! OF_LINE: omniflux.of:635
-    //! OF_LINE: omniflux.of:636
-    //! OF_LINE: omniflux.of:637
-    let missing_libs = await detect_missing_includes(content, abs_path, compiled_map);
-    //! OF_LINE: omniflux.of:638
-    let has_directives = match(content, "/(?:^|\\n)\\s*>>>/");
-    //! OF_LINE: omniflux.of:639
     //! OF_LINE: omniflux.of:640
-    if (len(missing_libs) > 0 || has_directives) {
-      //! OF_LINE: omniflux.of:641
-      print("\x1B[1;33m[OmniFlux Compiler]: File '%s' contains missing includes (%s) or AI directives. Triggering AI compiler...\x1B[0m", filename, arrayjoin(missing_libs, ", "));
-      //! OF_LINE: omniflux.of:642
-      return null;
-      //! OF_LINE: omniflux.of:643
-    }
+    let raw = fileread(abs_path);
+    //! OF_LINE: omniflux.of:641
+    let filename = pathbasename(abs_path);
+    //! OF_LINE: omniflux.of:642
+    //! OF_LINE: omniflux.of:643
     //! OF_LINE: omniflux.of:644
+    let content = await strip_comments(raw);
     //! OF_LINE: omniflux.of:645
     //! OF_LINE: omniflux.of:646
-    let vresult = await validate(content, filename);
     //! OF_LINE: omniflux.of:647
-    if (!vresult.ok) {
-      //! OF_LINE: omniflux.of:648
-      print("Compilation Error in %s:", filename);
-      //! OF_LINE: omniflux.of:649
-      print("%s", vresult.error);
-      //! OF_LINE: omniflux.of:650
-      return null;
+    let missing_libs = await detect_missing_includes(content, abs_path, compiled_map);
+    //! OF_LINE: omniflux.of:648
+    let has_directives = match(content, "/(?:^|\\n)\\s*>>>/");
+    //! OF_LINE: omniflux.of:649
+    //! OF_LINE: omniflux.of:650
+    if (len(missing_libs) > 0 || has_directives) {
       //! OF_LINE: omniflux.of:651
-    }
-    //! OF_LINE: omniflux.of:652
-    //! OF_LINE: omniflux.of:653
-    //! OF_LINE: omniflux.of:654
-    let file_tasks = await prescan_tasks(content);
-    //! OF_LINE: omniflux.of:655
-    Object.assign(global_user_tasks, file_tasks);
-    //! OF_LINE: omniflux.of:656
-    //! OF_LINE: omniflux.of:657
-    //! OF_LINE: omniflux.of:658
-    var user_task_keys = Object.keys(global_user_tasks);
-    //! OF_LINE: omniflux.of:659
-    let tresult = await transpile(content, abs_path, global_user_tasks, runtime_js);
-    //! OF_LINE: omniflux.of:660
-    if (!tresult.ok) {
-      //! OF_LINE: omniflux.of:661
-      print("Transpile Error in %s:", filename);
-      //! OF_LINE: omniflux.of:662
-      print("%s", tresult.error);
-      //! OF_LINE: omniflux.of:663
+      print("\x1B[1;33m[OmniFlux Compiler]: File '%s' contains missing includes (%s) or AI directives. Triggering AI compiler...\x1B[0m", filename, arrayjoin(missing_libs, ", "));
+      //! OF_LINE: omniflux.of:652
       return null;
-      //! OF_LINE: omniflux.of:664
+      //! OF_LINE: omniflux.of:653
     }
+    //! OF_LINE: omniflux.of:654
+    //! OF_LINE: omniflux.of:655
+    //! OF_LINE: omniflux.of:656
+    let vresult = await validate(content, filename);
+    //! OF_LINE: omniflux.of:657
+    if (!vresult.ok) {
+      //! OF_LINE: omniflux.of:658
+      print("Compilation Error in %s:", filename);
+      //! OF_LINE: omniflux.of:659
+      print("%s", vresult.error);
+      //! OF_LINE: omniflux.of:660
+      return null;
+      //! OF_LINE: omniflux.of:661
+    }
+    //! OF_LINE: omniflux.of:662
+    //! OF_LINE: omniflux.of:663
+    //! OF_LINE: omniflux.of:664
+    let file_tasks = await prescan_tasks(content);
     //! OF_LINE: omniflux.of:665
+    Object.assign(global_user_tasks, file_tasks);
     //! OF_LINE: omniflux.of:666
-    return tresult.js;
     //! OF_LINE: omniflux.of:667
+    //! OF_LINE: omniflux.of:668
+    var user_task_keys = Object.keys(global_user_tasks);
+    //! OF_LINE: omniflux.of:669
+    let tresult = await transpile(content, abs_path, global_user_tasks, runtime_js);
+    //! OF_LINE: omniflux.of:670
+    if (!tresult.ok) {
+      //! OF_LINE: omniflux.of:671
+      print("Transpile Error in %s:", filename);
+      //! OF_LINE: omniflux.of:672
+      print("%s", tresult.error);
+      //! OF_LINE: omniflux.of:673
+      return null;
+      //! OF_LINE: omniflux.of:674
+    }
+    //! OF_LINE: omniflux.of:675
+    //! OF_LINE: omniflux.of:676
+    return tresult.js;
+    //! OF_LINE: omniflux.of:677
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:668
-//! OF_LINE: omniflux.of:669
-//! OF_LINE: omniflux.of:670
-//! OF_LINE: omniflux.of:671
-//! OF_LINE: omniflux.of:672
-//! OF_LINE: omniflux.of:673
+//! OF_LINE: omniflux.of:678
+//! OF_LINE: omniflux.of:679
+//! OF_LINE: omniflux.of:680
+//! OF_LINE: omniflux.of:681
+//! OF_LINE: omniflux.of:682
+//! OF_LINE: omniflux.of:683
 async function build_once(input_file, compile_only, strict, cfg, force) {
   try {
-    //! OF_LINE: omniflux.of:674
-    let start_time = 0;
-    //! OF_LINE: omniflux.of:675
-    start_time = Date.now();
-    //! OF_LINE: omniflux.of:676
-    let abs_input = pathresolve(input_file);
-    //! OF_LINE: omniflux.of:677
-    //! OF_LINE: omniflux.of:678
-    if (!fileexists(abs_input)) {
-      //! OF_LINE: omniflux.of:679
-      print("Error: File '%s' does not exist.", input_file);
-      //! OF_LINE: omniflux.of:680
-      return { ok: false };
-      //! OF_LINE: omniflux.of:681
-    }
-    //! OF_LINE: omniflux.of:682
-    //! OF_LINE: omniflux.of:683
     //! OF_LINE: omniflux.of:684
-    let deps = await get_all_dependencies(abs_input, null);
+    let start_time = 0;
     //! OF_LINE: omniflux.of:685
+    start_time = Date.now();
     //! OF_LINE: omniflux.of:686
-    let output_file = await get_output_path(abs_input);
+    let abs_input = pathresolve(input_file);
     //! OF_LINE: omniflux.of:687
     //! OF_LINE: omniflux.of:688
-    //! OF_LINE: omniflux.of:689
-    let force_build = false;
-    //! OF_LINE: omniflux.of:690
-    if (force != null) {
+    if (!fileexists(abs_input)) {
+      //! OF_LINE: omniflux.of:689
+      print("Error: File '%s' does not exist.", input_file);
+      //! OF_LINE: omniflux.of:690
+      return { ok: false };
       //! OF_LINE: omniflux.of:691
-      force_build = force;
-      //! OF_LINE: omniflux.of:692
     }
+    //! OF_LINE: omniflux.of:692
     //! OF_LINE: omniflux.of:693
     //! OF_LINE: omniflux.of:694
-    let can_skip = false;
+    let deps = await get_all_dependencies(abs_input, null);
     //! OF_LINE: omniflux.of:695
+    //! OF_LINE: omniflux.of:696
+    let output_file = await get_output_path(abs_input);
+    //! OF_LINE: omniflux.of:697
+    //! OF_LINE: omniflux.of:698
+    //! OF_LINE: omniflux.of:699
+    let force_build = false;
+    //! OF_LINE: omniflux.of:700
+    if (force != null) {
+      //! OF_LINE: omniflux.of:701
+      force_build = force;
+      //! OF_LINE: omniflux.of:702
+    }
+    //! OF_LINE: omniflux.of:703
+    //! OF_LINE: omniflux.of:704
+    let can_skip = false;
+    //! OF_LINE: omniflux.of:705
     if (!force_build) {
-      //! OF_LINE: omniflux.of:696
+      //! OF_LINE: omniflux.of:706
       if (fileexists(output_file)) {
-        //! OF_LINE: omniflux.of:697
+        //! OF_LINE: omniflux.of:707
         let out_stat = filestat(output_file);
-        //! OF_LINE: omniflux.of:698
+        //! OF_LINE: omniflux.of:708
         if (out_stat) {
-          //! OF_LINE: omniflux.of:699
-          can_skip = true;
-          //! OF_LINE: omniflux.of:700
-          for (let dep_path of deps) {
-            //! OF_LINE: omniflux.of:701
-            let dep_stat = filestat(dep_path);
-            //! OF_LINE: omniflux.of:702
-            if (dep_stat) {
-              //! OF_LINE: omniflux.of:703
-              if (dep_stat.modifiedat > out_stat.modifiedat) {
-                //! OF_LINE: omniflux.of:704
-                can_skip = false;
-                //! OF_LINE: omniflux.of:705
-                break;
-                //! OF_LINE: omniflux.of:706
-              }
-              //! OF_LINE: omniflux.of:707
-            }
-            //! OF_LINE: omniflux.of:708
-          }
           //! OF_LINE: omniflux.of:709
+          can_skip = true;
+          //! OF_LINE: omniflux.of:710
+          for (let dep_path of deps) {
+            //! OF_LINE: omniflux.of:711
+            let dep_stat = filestat(dep_path);
+            //! OF_LINE: omniflux.of:712
+            if (dep_stat) {
+              //! OF_LINE: omniflux.of:713
+              if (dep_stat.modifiedat > out_stat.modifiedat) {
+                //! OF_LINE: omniflux.of:714
+                can_skip = false;
+                //! OF_LINE: omniflux.of:715
+                break;
+                //! OF_LINE: omniflux.of:716
+              }
+              //! OF_LINE: omniflux.of:717
+            }
+            //! OF_LINE: omniflux.of:718
+          }
+          //! OF_LINE: omniflux.of:719
         }
-        //! OF_LINE: omniflux.of:710
+        //! OF_LINE: omniflux.of:720
       }
-      //! OF_LINE: omniflux.of:711
+      //! OF_LINE: omniflux.of:721
     }
-    //! OF_LINE: omniflux.of:712
-    //! OF_LINE: omniflux.of:713
-    if (can_skip) {
-      //! OF_LINE: omniflux.of:714
-      print("Build up-to-date: %s", output_file);
-      //! OF_LINE: omniflux.of:715
-      return { ok: true, output: output_file };
-      //! OF_LINE: omniflux.of:716
-    }
-    //! OF_LINE: omniflux.of:717
-    //! OF_LINE: omniflux.of:718
-    //! OF_LINE: omniflux.of:719
-    let runtime_js = await read_runtime();
-    //! OF_LINE: omniflux.of:720
-    //! OF_LINE: omniflux.of:721
     //! OF_LINE: omniflux.of:722
-    let cache_runtime_path = pathjoin(pathresolve("."), ".omniflux_cache", "runtime.js");
     //! OF_LINE: omniflux.of:723
-    dircreate(pathdirname(cache_runtime_path));
-    //! OF_LINE: omniflux.of:724
-    filewrite(cache_runtime_path, runtime_js);
-    //! OF_LINE: omniflux.of:725
-    //! OF_LINE: omniflux.of:726
-    let rebuild_needed = true;
+    if (can_skip) {
+      //! OF_LINE: omniflux.of:724
+      print("Build up-to-date: %s", output_file);
+      //! OF_LINE: omniflux.of:725
+      return { ok: true, output: output_file };
+      //! OF_LINE: omniflux.of:726
+    }
     //! OF_LINE: omniflux.of:727
-    let compiled_map = {};
     //! OF_LINE: omniflux.of:728
-    let ok = true;
     //! OF_LINE: omniflux.of:729
-    let heal_attempts = 0;
+    let runtime_js = await read_runtime();
     //! OF_LINE: omniflux.of:730
-    let max_heal_attempts = 2;
     //! OF_LINE: omniflux.of:731
     //! OF_LINE: omniflux.of:732
+    let cache_runtime_path = pathjoin(pathresolve("."), ".omniflux_cache", "runtime.js");
+    //! OF_LINE: omniflux.of:733
+    dircreate(pathdirname(cache_runtime_path));
+    //! OF_LINE: omniflux.of:734
+    filewrite(cache_runtime_path, runtime_js);
+    //! OF_LINE: omniflux.of:735
+    //! OF_LINE: omniflux.of:736
+    let rebuild_needed = true;
+    //! OF_LINE: omniflux.of:737
+    let compiled_map = {};
+    //! OF_LINE: omniflux.of:738
+    let ok = true;
+    //! OF_LINE: omniflux.of:739
+    let heal_attempts = 0;
+    //! OF_LINE: omniflux.of:740
+    let max_heal_attempts = 2;
+    //! OF_LINE: omniflux.of:741
+    //! OF_LINE: omniflux.of:742
     while (rebuild_needed) {
-      //! OF_LINE: omniflux.of:733
-      rebuild_needed = false;
-      //! OF_LINE: omniflux.of:734
-      if (cfg != null) {
-        //! OF_LINE: omniflux.of:735
-        cfg.was_healed = false;
-        //! OF_LINE: omniflux.of:736
-      }
-      //! OF_LINE: omniflux.of:737
-      //! OF_LINE: omniflux.of:738
-      compiled_map = {};
-      //! OF_LINE: omniflux.of:739
-      let global_user_tasks = {};
-      //! OF_LINE: omniflux.of:740
-      ok = true;
-      //! OF_LINE: omniflux.of:741
-      //! OF_LINE: omniflux.of:742
       //! OF_LINE: omniflux.of:743
-      for (let dep_path of deps) {
-        //! OF_LINE: omniflux.of:744
-        let raw = fileread(dep_path);
+      rebuild_needed = false;
+      //! OF_LINE: omniflux.of:744
+      if (cfg != null) {
         //! OF_LINE: omniflux.of:745
-        let content = await strip_comments(raw);
+        cfg.was_healed = false;
         //! OF_LINE: omniflux.of:746
-        let tasks = await prescan_tasks(content);
-        //! OF_LINE: omniflux.of:747
-        Object.assign(global_user_tasks, tasks);
-        //! OF_LINE: omniflux.of:748
       }
+      //! OF_LINE: omniflux.of:747
+      //! OF_LINE: omniflux.of:748
+      compiled_map = {};
       //! OF_LINE: omniflux.of:749
+      let global_user_tasks = {};
       //! OF_LINE: omniflux.of:750
+      ok = true;
       //! OF_LINE: omniflux.of:751
+      //! OF_LINE: omniflux.of:752
+      //! OF_LINE: omniflux.of:753
       for (let dep_path of deps) {
-        //! OF_LINE: omniflux.of:752
+        //! OF_LINE: omniflux.of:754
+        let raw = fileread(dep_path);
+        //! OF_LINE: omniflux.of:755
+        let content = await strip_comments(raw);
+        //! OF_LINE: omniflux.of:756
+        let tasks = await prescan_tasks(content);
+        //! OF_LINE: omniflux.of:757
+        Object.assign(global_user_tasks, tasks);
+        //! OF_LINE: omniflux.of:758
+      }
+      //! OF_LINE: omniflux.of:759
+      //! OF_LINE: omniflux.of:760
+      //! OF_LINE: omniflux.of:761
+      for (let dep_path of deps) {
+        //! OF_LINE: omniflux.of:762
         let js = await compile_file(dep_path, runtime_js, global_user_tasks, compiled_map);
-        //! OF_LINE: omniflux.of:753
+        //! OF_LINE: omniflux.of:763
         if (!js) {
-          //! OF_LINE: omniflux.of:754
-          //! OF_LINE: omniflux.of:755
+          //! OF_LINE: omniflux.of:764
+          //! OF_LINE: omniflux.of:765
           if (strict || !cfg) {
-            //! OF_LINE: omniflux.of:756
+            //! OF_LINE: omniflux.of:766
             print("\x1B[1;31mStrict Mode Error: Local compilation failed on %s. AI compilation is disabled.\x1B[0m", dep_path);
-            //! OF_LINE: omniflux.of:757
+            //! OF_LINE: omniflux.of:767
             ok = false;
-            //! OF_LINE: omniflux.of:758
+            //! OF_LINE: omniflux.of:768
             break;
-            //! OF_LINE: omniflux.of:759
+            //! OF_LINE: omniflux.of:769
           }
-          //! OF_LINE: omniflux.of:760
+          //! OF_LINE: omniflux.of:770
           let cache_path = await get_cache_path(dep_path);
-          //! OF_LINE: omniflux.of:761
+          //! OF_LINE: omniflux.of:771
           let ai_ok = await ai_compile_file(cfg, dep_path, cache_path);
-          //! OF_LINE: omniflux.of:762
+          //! OF_LINE: omniflux.of:772
           if (!ai_ok) {
-            //! OF_LINE: omniflux.of:763
+            //! OF_LINE: omniflux.of:773
             ok = false;
-            //! OF_LINE: omniflux.of:764
+            //! OF_LINE: omniflux.of:774
             break;
-            //! OF_LINE: omniflux.of:765
+            //! OF_LINE: omniflux.of:775
           }
-          //! OF_LINE: omniflux.of:766
-          //! OF_LINE: omniflux.of:767
+          //! OF_LINE: omniflux.of:776
+          //! OF_LINE: omniflux.of:777
           js = fileread(cache_path);
-          //! OF_LINE: omniflux.of:768
+          //! OF_LINE: omniflux.of:778
         }
-        //! OF_LINE: omniflux.of:769
-        compiled_map[dep_path] = js;
-        //! OF_LINE: omniflux.of:770
-        print("Compiled: %s", dep_path);
-        //! OF_LINE: omniflux.of:771
-      }
-      //! OF_LINE: omniflux.of:772
-      //! OF_LINE: omniflux.of:773
-      if (!ok) {
-        //! OF_LINE: omniflux.of:774
-        return { ok: false };
-        //! OF_LINE: omniflux.of:775
-      }
-      //! OF_LINE: omniflux.of:776
-      //! OF_LINE: omniflux.of:777
-      if (cfg != null && cfg.was_healed) {
-        //! OF_LINE: omniflux.of:778
-        heal_attempts = heal_attempts + 1;
         //! OF_LINE: omniflux.of:779
-        if (heal_attempts > max_heal_attempts) {
-          //! OF_LINE: omniflux.of:780
-          print("\x1B[1;31mError: Exceeded maximum AI healing attempts (%d). Aborting compilation to prevent infinite loops.\x1B[0m", max_heal_attempts);
-          //! OF_LINE: omniflux.of:781
-          return { ok: false };
-          //! OF_LINE: omniflux.of:782
-        }
-        //! OF_LINE: omniflux.of:783
-        rebuild_needed = true;
-        //! OF_LINE: omniflux.of:784
-        //! OF_LINE: omniflux.of:785
-        deps = await get_all_dependencies(abs_input, null);
-        //! OF_LINE: omniflux.of:786
-        continue;
-        //! OF_LINE: omniflux.of:787
+        compiled_map[dep_path] = js;
+        //! OF_LINE: omniflux.of:780
+        print("Compiled: %s", dep_path);
+        //! OF_LINE: omniflux.of:781
       }
-      //! OF_LINE: omniflux.of:788
-      //! OF_LINE: omniflux.of:789
-      //! OF_LINE: omniflux.of:790
-      bresult = await build(abs_input, output_file, compiled_map);
-      //! OF_LINE: omniflux.of:791
-      //! OF_LINE: omniflux.of:792
-      if (!bresult.ok) {
+      //! OF_LINE: omniflux.of:782
+      //! OF_LINE: omniflux.of:783
+      if (!ok) {
+        //! OF_LINE: omniflux.of:784
+        return { ok: false };
+        //! OF_LINE: omniflux.of:785
+      }
+      //! OF_LINE: omniflux.of:786
+      //! OF_LINE: omniflux.of:787
+      if (cfg != null && cfg.was_healed) {
+        //! OF_LINE: omniflux.of:788
+        heal_attempts = heal_attempts + 1;
+        //! OF_LINE: omniflux.of:789
+        if (heal_attempts > max_heal_attempts) {
+          //! OF_LINE: omniflux.of:790
+          print("\x1B[1;31mError: Exceeded maximum AI healing attempts (%d). Aborting compilation to prevent infinite loops.\x1B[0m", max_heal_attempts);
+          //! OF_LINE: omniflux.of:791
+          return { ok: false };
+          //! OF_LINE: omniflux.of:792
+        }
         //! OF_LINE: omniflux.of:793
-        if (strict || !cfg) {
-          //! OF_LINE: omniflux.of:794
-          return bresult;
-          //! OF_LINE: omniflux.of:795
-        }
+        rebuild_needed = true;
+        //! OF_LINE: omniflux.of:794
+        //! OF_LINE: omniflux.of:795
+        deps = await get_all_dependencies(abs_input, null);
         //! OF_LINE: omniflux.of:796
+        continue;
         //! OF_LINE: omniflux.of:797
-        let failed_file = null;
-        //! OF_LINE: omniflux.of:798
-        let err_msg = bresult.error;
-        //! OF_LINE: omniflux.of:799
-        //! OF_LINE: omniflux.of:800
-        const m = /\.omniflux_cache\/([^\s:]+)\.js/.exec(err_msg);
-        //! OF_LINE: omniflux.of:801
-        if (m) {
-          //! OF_LINE: omniflux.of:802
-          const rel = m[1] + ".of";
-          //! OF_LINE: omniflux.of:803
-          for (const abs_path of Object.keys(compiled_map)) {
-            //! OF_LINE: omniflux.of:805
-            if (abs_path.endsWith(rel)) {
-              //! OF_LINE: omniflux.of:806
-              failed_file = abs_path;
-              //! OF_LINE: omniflux.of:807
-              break;
-              //! OF_LINE: omniflux.of:808
-            }
-            //! OF_LINE: omniflux.of:809
-          }
-          //! OF_LINE: omniflux.of:810
-        }
-        //! OF_LINE: omniflux.of:811
-        //! OF_LINE: omniflux.of:812
-        if (!failed_file) {
-          //! OF_LINE: omniflux.of:813
-          //! OF_LINE: omniflux.of:814
-          failed_file = abs_input;
-          //! OF_LINE: omniflux.of:815
-        }
-        //! OF_LINE: omniflux.of:816
-        //! OF_LINE: omniflux.of:817
-        print("\x1B[1;33mBundling failed due to JS syntax error. Falling back to AI Compiler for %s...\x1B[0m", failed_file);
-        //! OF_LINE: omniflux.of:818
-        let cache_path = await get_cache_path(failed_file);
-        //! OF_LINE: omniflux.of:819
-        if (fileexists(cache_path)) {
-          //! OF_LINE: omniflux.of:820
-          filedelete(cache_path);
-          //! OF_LINE: omniflux.of:821
-        }
-        //! OF_LINE: omniflux.of:822
-        let ai_ok = await ai_compile_file(cfg, failed_file, cache_path, bresult.error);
-        //! OF_LINE: omniflux.of:823
-        if (!ai_ok) {
-          //! OF_LINE: omniflux.of:824
+      }
+      //! OF_LINE: omniflux.of:798
+      //! OF_LINE: omniflux.of:799
+      //! OF_LINE: omniflux.of:800
+      bresult = await build(abs_input, output_file, compiled_map);
+      //! OF_LINE: omniflux.of:801
+      //! OF_LINE: omniflux.of:802
+      if (!bresult.ok) {
+        //! OF_LINE: omniflux.of:803
+        if (strict || !cfg) {
+          //! OF_LINE: omniflux.of:804
           return bresult;
+          //! OF_LINE: omniflux.of:805
+        }
+        //! OF_LINE: omniflux.of:806
+        //! OF_LINE: omniflux.of:807
+        let failed_file = null;
+        //! OF_LINE: omniflux.of:808
+        let err_msg = bresult.error;
+        //! OF_LINE: omniflux.of:809
+        //! OF_LINE: omniflux.of:810
+        const m = /\.omniflux_cache\/([^\s:]+)\.js/.exec(err_msg);
+        //! OF_LINE: omniflux.of:811
+        if (m) {
+          //! OF_LINE: omniflux.of:812
+          const rel = m[1] + ".of";
+          //! OF_LINE: omniflux.of:813
+          for (const abs_path of Object.keys(compiled_map)) {
+            //! OF_LINE: omniflux.of:815
+            if (abs_path.endsWith(rel)) {
+              //! OF_LINE: omniflux.of:816
+              failed_file = abs_path;
+              //! OF_LINE: omniflux.of:817
+              break;
+              //! OF_LINE: omniflux.of:818
+            }
+            //! OF_LINE: omniflux.of:819
+          }
+          //! OF_LINE: omniflux.of:820
+        }
+        //! OF_LINE: omniflux.of:821
+        //! OF_LINE: omniflux.of:822
+        if (!failed_file) {
+          //! OF_LINE: omniflux.of:823
+          //! OF_LINE: omniflux.of:824
+          failed_file = abs_input;
           //! OF_LINE: omniflux.of:825
         }
         //! OF_LINE: omniflux.of:826
         //! OF_LINE: omniflux.of:827
-        if (cfg != null && cfg.was_healed) {
-          //! OF_LINE: omniflux.of:828
-          heal_attempts = heal_attempts + 1;
-          //! OF_LINE: omniflux.of:829
-          if (heal_attempts > max_heal_attempts) {
-            //! OF_LINE: omniflux.of:830
-            print("\x1B[1;31mError: Exceeded maximum AI healing attempts (%d). Aborting compilation to prevent infinite loops.\x1B[0m", max_heal_attempts);
-            //! OF_LINE: omniflux.of:831
-            return { ok: false };
-            //! OF_LINE: omniflux.of:832
-          }
-          //! OF_LINE: omniflux.of:833
-          rebuild_needed = true;
-          //! OF_LINE: omniflux.of:834
-          deps = await get_all_dependencies(abs_input, null);
-          //! OF_LINE: omniflux.of:835
-          continue;
-          //! OF_LINE: omniflux.of:836
+        print("\x1B[1;33mBundling failed due to JS syntax error. Falling back to AI Compiler for %s...\x1B[0m", failed_file);
+        //! OF_LINE: omniflux.of:828
+        let cache_path = await get_cache_path(failed_file);
+        //! OF_LINE: omniflux.of:829
+        if (fileexists(cache_path)) {
+          //! OF_LINE: omniflux.of:830
+          filedelete(cache_path);
+          //! OF_LINE: omniflux.of:831
         }
+        //! OF_LINE: omniflux.of:832
+        let ai_ok = await ai_compile_file(cfg, failed_file, cache_path, bresult.error);
+        //! OF_LINE: omniflux.of:833
+        if (!ai_ok) {
+          //! OF_LINE: omniflux.of:834
+          return bresult;
+          //! OF_LINE: omniflux.of:835
+        }
+        //! OF_LINE: omniflux.of:836
         //! OF_LINE: omniflux.of:837
-        //! OF_LINE: omniflux.of:838
-        //! OF_LINE: omniflux.of:839
+        if (cfg != null && cfg.was_healed) {
+          //! OF_LINE: omniflux.of:838
+          heal_attempts = heal_attempts + 1;
+          //! OF_LINE: omniflux.of:839
+          if (heal_attempts > max_heal_attempts) {
+            //! OF_LINE: omniflux.of:840
+            print("\x1B[1;31mError: Exceeded maximum AI healing attempts (%d). Aborting compilation to prevent infinite loops.\x1B[0m", max_heal_attempts);
+            //! OF_LINE: omniflux.of:841
+            return { ok: false };
+            //! OF_LINE: omniflux.of:842
+          }
+          //! OF_LINE: omniflux.of:843
+          rebuild_needed = true;
+          //! OF_LINE: omniflux.of:844
+          deps = await get_all_dependencies(abs_input, null);
+          //! OF_LINE: omniflux.of:845
+          continue;
+          //! OF_LINE: omniflux.of:846
+        }
+        //! OF_LINE: omniflux.of:847
+        //! OF_LINE: omniflux.of:848
+        //! OF_LINE: omniflux.of:849
         compiled_map[failed_file] = fileread(cache_path);
-        //! OF_LINE: omniflux.of:840
-        //! OF_LINE: omniflux.of:841
+        //! OF_LINE: omniflux.of:850
+        //! OF_LINE: omniflux.of:851
         bresult = await build(abs_input, output_file, compiled_map);
-        //! OF_LINE: omniflux.of:842
+        //! OF_LINE: omniflux.of:852
       }
-      //! OF_LINE: omniflux.of:843
+      //! OF_LINE: omniflux.of:853
     }
-    //! OF_LINE: omniflux.of:844
-    //! OF_LINE: omniflux.of:845
+    //! OF_LINE: omniflux.of:854
+    //! OF_LINE: omniflux.of:855
     if (bresult.ok) {
-      //! OF_LINE: omniflux.of:846
+      //! OF_LINE: omniflux.of:856
       let end_time = 0;
-      //! OF_LINE: omniflux.of:847
+      //! OF_LINE: omniflux.of:857
       end_time = Date.now();
-      //! OF_LINE: omniflux.of:848
+      //! OF_LINE: omniflux.of:858
       let duration = end_time - start_time;
-      //! OF_LINE: omniflux.of:849
+      //! OF_LINE: omniflux.of:859
       print("Build Successful -> %s (%dms)", output_file, duration);
-      //! OF_LINE: omniflux.of:850
+      //! OF_LINE: omniflux.of:860
     }
-    //! OF_LINE: omniflux.of:851
+    //! OF_LINE: omniflux.of:861
     return bresult;
-    //! OF_LINE: omniflux.of:852
+    //! OF_LINE: omniflux.of:862
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:853
-//! OF_LINE: omniflux.of:854
-//! OF_LINE: omniflux.of:855
-//! OF_LINE: omniflux.of:856
-//! OF_LINE: omniflux.of:857
+//! OF_LINE: omniflux.of:863
+//! OF_LINE: omniflux.of:864
+//! OF_LINE: omniflux.of:865
+//! OF_LINE: omniflux.of:866
+//! OF_LINE: omniflux.of:867
 async function run_output(output_file, run_args) {
   try {
-    //! OF_LINE: omniflux.of:858
+    //! OF_LINE: omniflux.of:868
     print("Running: %s", output_file);
-    //! OF_LINE: omniflux.of:859
-    print("----------------------------------------");
-    //! OF_LINE: omniflux.of:860
-    //! OF_LINE: omniflux.of:861
-    const { spawn } = require("child_process");
-    //! OF_LINE: omniflux.of:862
-    const child = spawn(output_file, run_args || [], { stdio: ["inherit", "pipe", "pipe"] });
-    //! OF_LINE: omniflux.of:863
-    let output = "";
-    //! OF_LINE: omniflux.of:864
-    //! OF_LINE: omniflux.of:865
-    child.stdout.on("data", (data2) => {
-      //! OF_LINE: omniflux.of:866
-      process.stdout.write(data2);
-      //! OF_LINE: omniflux.of:867
-      output += data2.toString();
-      //! OF_LINE: omniflux.of:868
-    });
     //! OF_LINE: omniflux.of:869
+    print("----------------------------------------");
     //! OF_LINE: omniflux.of:870
-    child.stderr.on("data", (data2) => {
-      //! OF_LINE: omniflux.of:871
-      process.stderr.write(data2);
-      //! OF_LINE: omniflux.of:872
-      output += data2.toString();
-      //! OF_LINE: omniflux.of:873
-    });
+    //! OF_LINE: omniflux.of:871
+    const { spawn } = require("child_process");
+    //! OF_LINE: omniflux.of:872
+    const child = spawn(output_file, run_args || [], { stdio: ["inherit", "pipe", "pipe"] });
+    //! OF_LINE: omniflux.of:873
+    let output = "";
     //! OF_LINE: omniflux.of:874
     //! OF_LINE: omniflux.of:875
-    return new Promise((resolve) => {
+    child.stdout.on("data", (data2) => {
       //! OF_LINE: omniflux.of:876
-      child.on("close", (code, signal) => {
-        //! OF_LINE: omniflux.of:877
-        if (code !== 0 || signal) {
-          //! OF_LINE: omniflux.of:878
-          console.log("Process exited with code " + code + (signal ? " due to signal " + signal : ""));
-          //! OF_LINE: omniflux.of:879
-        }
-        //! OF_LINE: omniflux.of:880
-        console.log("----------------------------------------");
-        //! OF_LINE: omniflux.of:881
-        resolve(output);
-        //! OF_LINE: omniflux.of:882
-      });
-      //! OF_LINE: omniflux.of:883
-      child.on("error", (err) => {
-        //! OF_LINE: omniflux.of:884
-        console.error("Failed to start process:", err.message);
-        //! OF_LINE: omniflux.of:885
-        console.log("----------------------------------------");
-        //! OF_LINE: omniflux.of:886
-        resolve(output);
-        //! OF_LINE: omniflux.of:887
-      });
-      //! OF_LINE: omniflux.of:888
+      process.stdout.write(data2);
+      //! OF_LINE: omniflux.of:877
+      output += data2.toString();
+      //! OF_LINE: omniflux.of:878
     });
-    //! OF_LINE: omniflux.of:889
-    //! OF_LINE: omniflux.of:890
+    //! OF_LINE: omniflux.of:879
+    //! OF_LINE: omniflux.of:880
+    child.stderr.on("data", (data2) => {
+      //! OF_LINE: omniflux.of:881
+      process.stderr.write(data2);
+      //! OF_LINE: omniflux.of:882
+      output += data2.toString();
+      //! OF_LINE: omniflux.of:883
+    });
+    //! OF_LINE: omniflux.of:884
+    //! OF_LINE: omniflux.of:885
+    return new Promise((resolve) => {
+      //! OF_LINE: omniflux.of:886
+      child.on("close", (code, signal) => {
+        //! OF_LINE: omniflux.of:887
+        if (code !== 0 || signal) {
+          //! OF_LINE: omniflux.of:888
+          console.log("Process exited with code " + code + (signal ? " due to signal " + signal : ""));
+          //! OF_LINE: omniflux.of:889
+        }
+        //! OF_LINE: omniflux.of:890
+        console.log("----------------------------------------");
+        //! OF_LINE: omniflux.of:891
+        resolve(output);
+        //! OF_LINE: omniflux.of:892
+      });
+      //! OF_LINE: omniflux.of:893
+      child.on("error", (err) => {
+        //! OF_LINE: omniflux.of:894
+        console.error("Failed to start process:", err.message);
+        //! OF_LINE: omniflux.of:895
+        console.log("----------------------------------------");
+        //! OF_LINE: omniflux.of:896
+        resolve(output);
+        //! OF_LINE: omniflux.of:897
+      });
+      //! OF_LINE: omniflux.of:898
+    });
+    //! OF_LINE: omniflux.of:899
+    //! OF_LINE: omniflux.of:900
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:891
-//! OF_LINE: omniflux.of:892
-//! OF_LINE: omniflux.of:893
-//! OF_LINE: omniflux.of:894
-//! OF_LINE: omniflux.of:895
+//! OF_LINE: omniflux.of:901
+//! OF_LINE: omniflux.of:902
+//! OF_LINE: omniflux.of:903
+//! OF_LINE: omniflux.of:904
+//! OF_LINE: omniflux.of:905
 async function restart_watch_process(output_file) {
   try {
-    //! OF_LINE: omniflux.of:896
-    //! OF_LINE: omniflux.of:897
+    //! OF_LINE: omniflux.of:906
+    //! OF_LINE: omniflux.of:907
     if (global.__running_watch_child) {
-      //! OF_LINE: omniflux.of:898
+      //! OF_LINE: omniflux.of:908
       try {
-        //! OF_LINE: omniflux.of:899
+        //! OF_LINE: omniflux.of:909
         global.__running_watch_child.kill("SIGTERM");
-        //! OF_LINE: omniflux.of:900
+        //! OF_LINE: omniflux.of:910
       } catch (e) {
       }
-      //! OF_LINE: omniflux.of:901
+      //! OF_LINE: omniflux.of:911
       global.__running_watch_child = null;
-      //! OF_LINE: omniflux.of:902
+      //! OF_LINE: omniflux.of:912
     }
-    //! OF_LINE: omniflux.of:903
+    //! OF_LINE: omniflux.of:913
     const { spawn } = require("child_process");
-    //! OF_LINE: omniflux.of:904
+    //! OF_LINE: omniflux.of:914
     global.__running_watch_child = spawn(output_file, [], { stdio: "inherit" });
-    //! OF_LINE: omniflux.of:905
-    //! OF_LINE: omniflux.of:906
+    //! OF_LINE: omniflux.of:915
+    //! OF_LINE: omniflux.of:916
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:907
-//! OF_LINE: omniflux.of:908
-//! OF_LINE: omniflux.of:909
-//! OF_LINE: omniflux.of:910
-//! OF_LINE: omniflux.of:911
+//! OF_LINE: omniflux.of:917
+//! OF_LINE: omniflux.of:918
+//! OF_LINE: omniflux.of:919
+//! OF_LINE: omniflux.of:920
+//! OF_LINE: omniflux.of:921
 async function watch_loop(input_file, compile_only) {
   try {
-    //! OF_LINE: omniflux.of:912
+    //! OF_LINE: omniflux.of:922
     let last_build_ok = false;
-    //! OF_LINE: omniflux.of:913
-    let output_file = "";
-    //! OF_LINE: omniflux.of:914
-    //! OF_LINE: omniflux.of:915
-    let result = await build_once(input_file, compile_only, false, null);
-    //! OF_LINE: omniflux.of:916
-    if (result.ok) {
-      //! OF_LINE: omniflux.of:917
-      last_build_ok = true;
-      //! OF_LINE: omniflux.of:918
-      output_file = result.output;
-      //! OF_LINE: omniflux.of:919
-      if (!compile_only) {
-        //! OF_LINE: omniflux.of:920
-        await restart_watch_process(output_file);
-        //! OF_LINE: omniflux.of:921
-      }
-      //! OF_LINE: omniflux.of:922
-    }
     //! OF_LINE: omniflux.of:923
+    let output_file = "";
     //! OF_LINE: omniflux.of:924
-    print("Watching for changes... (Press Ctrl+C to stop)");
     //! OF_LINE: omniflux.of:925
+    let result = await build_once(input_file, compile_only, false, null);
     //! OF_LINE: omniflux.of:926
-    let abs_input = pathresolve(input_file);
-    //! OF_LINE: omniflux.of:927
-    let deps = await get_all_dependencies(abs_input, null);
-    //! OF_LINE: omniflux.of:928
-    //! OF_LINE: omniflux.of:929
-    //! OF_LINE: omniflux.of:930
-    let mod_times = {};
-    //! OF_LINE: omniflux.of:931
-    for (let dep_path of deps) {
+    if (result.ok) {
+      //! OF_LINE: omniflux.of:927
+      last_build_ok = true;
+      //! OF_LINE: omniflux.of:928
+      output_file = result.output;
+      //! OF_LINE: omniflux.of:929
+      if (!compile_only) {
+        //! OF_LINE: omniflux.of:930
+        await restart_watch_process(output_file);
+        //! OF_LINE: omniflux.of:931
+      }
       //! OF_LINE: omniflux.of:932
-      let stat = filestat(dep_path);
-      //! OF_LINE: omniflux.of:933
-      if (stat) {
-        //! OF_LINE: omniflux.of:934
-        mod_times[dep_path] = stat.modifiedat;
-        //! OF_LINE: omniflux.of:935
-      }
-      //! OF_LINE: omniflux.of:936
     }
+    //! OF_LINE: omniflux.of:933
+    //! OF_LINE: omniflux.of:934
+    print("Watching for changes... (Press Ctrl+C to stop)");
+    //! OF_LINE: omniflux.of:935
+    //! OF_LINE: omniflux.of:936
+    let abs_input = pathresolve(input_file);
     //! OF_LINE: omniflux.of:937
+    let deps = await get_all_dependencies(abs_input, null);
     //! OF_LINE: omniflux.of:938
-    while (true) {
-      //! OF_LINE: omniflux.of:939
-      await new Promise((resolve) => setTimeout(resolve, 1 * 1e3));
-      //! OF_LINE: omniflux.of:940
-      //! OF_LINE: omniflux.of:941
+    //! OF_LINE: omniflux.of:939
+    //! OF_LINE: omniflux.of:940
+    let mod_times = {};
+    //! OF_LINE: omniflux.of:941
+    for (let dep_path of deps) {
       //! OF_LINE: omniflux.of:942
-      let changed = false;
+      let stat = filestat(dep_path);
       //! OF_LINE: omniflux.of:943
-      for (let dep_path of deps) {
+      if (stat) {
         //! OF_LINE: omniflux.of:944
-        if (!fileexists(dep_path)) {
-          //! OF_LINE: omniflux.of:945
-          changed = true;
-          //! OF_LINE: omniflux.of:946
-          break;
-          //! OF_LINE: omniflux.of:947
-        }
-        //! OF_LINE: omniflux.of:948
-        let stat2 = filestat(dep_path);
-        //! OF_LINE: omniflux.of:949
-        if (stat2 && mod_times[dep_path] && stat2.modifiedat > mod_times[dep_path]) {
-          //! OF_LINE: omniflux.of:950
-          changed = true;
-          //! OF_LINE: omniflux.of:951
-          break;
-          //! OF_LINE: omniflux.of:952
-        }
-        //! OF_LINE: omniflux.of:953
+        mod_times[dep_path] = stat.modifiedat;
+        //! OF_LINE: omniflux.of:945
       }
-      //! OF_LINE: omniflux.of:954
-      //! OF_LINE: omniflux.of:955
-      if (changed) {
-        //! OF_LINE: omniflux.of:956
-        print("\nChange detected. Rebuilding...");
-        //! OF_LINE: omniflux.of:957
-        let new_result = await build_once(input_file, compile_only, false, null);
-        //! OF_LINE: omniflux.of:958
-        if (new_result.ok) {
-          //! OF_LINE: omniflux.of:959
-          output_file = new_result.output;
-          //! OF_LINE: omniflux.of:960
-          if (!compile_only) {
-            //! OF_LINE: omniflux.of:961
-            await restart_watch_process(output_file);
-            //! OF_LINE: omniflux.of:962
-          }
-          //! OF_LINE: omniflux.of:963
-        } else {
-          //! OF_LINE: omniflux.of:964
-          print("Rebuild failed. Waiting for fixes...");
-          //! OF_LINE: omniflux.of:965
+      //! OF_LINE: omniflux.of:946
+    }
+    //! OF_LINE: omniflux.of:947
+    //! OF_LINE: omniflux.of:948
+    while (true) {
+      //! OF_LINE: omniflux.of:949
+      await new Promise((resolve) => setTimeout(resolve, 1 * 1e3));
+      //! OF_LINE: omniflux.of:950
+      //! OF_LINE: omniflux.of:951
+      //! OF_LINE: omniflux.of:952
+      let changed = false;
+      //! OF_LINE: omniflux.of:953
+      for (let dep_path of deps) {
+        //! OF_LINE: omniflux.of:954
+        if (!fileexists(dep_path)) {
+          //! OF_LINE: omniflux.of:955
+          changed = true;
+          //! OF_LINE: omniflux.of:956
+          break;
+          //! OF_LINE: omniflux.of:957
         }
+        //! OF_LINE: omniflux.of:958
+        let stat2 = filestat(dep_path);
+        //! OF_LINE: omniflux.of:959
+        if (stat2 && mod_times[dep_path] && stat2.modifiedat > mod_times[dep_path]) {
+          //! OF_LINE: omniflux.of:960
+          changed = true;
+          //! OF_LINE: omniflux.of:961
+          break;
+          //! OF_LINE: omniflux.of:962
+        }
+        //! OF_LINE: omniflux.of:963
+      }
+      //! OF_LINE: omniflux.of:964
+      //! OF_LINE: omniflux.of:965
+      if (changed) {
         //! OF_LINE: omniflux.of:966
+        print("\nChange detected. Rebuilding...");
         //! OF_LINE: omniflux.of:967
+        let new_result = await build_once(input_file, compile_only, false, null);
         //! OF_LINE: omniflux.of:968
-        deps = await get_all_dependencies(abs_input, null);
-        //! OF_LINE: omniflux.of:969
-        mod_times = {};
-        //! OF_LINE: omniflux.of:970
-        for (let dep_path2 of deps) {
-          //! OF_LINE: omniflux.of:971
-          let stat3 = filestat(dep_path2);
-          //! OF_LINE: omniflux.of:972
-          if (stat3) {
-            //! OF_LINE: omniflux.of:973
-            mod_times[dep_path2] = stat3.modifiedat;
-            //! OF_LINE: omniflux.of:974
+        if (new_result.ok) {
+          //! OF_LINE: omniflux.of:969
+          output_file = new_result.output;
+          //! OF_LINE: omniflux.of:970
+          if (!compile_only) {
+            //! OF_LINE: omniflux.of:971
+            await restart_watch_process(output_file);
+            //! OF_LINE: omniflux.of:972
           }
+          //! OF_LINE: omniflux.of:973
+        } else {
+          //! OF_LINE: omniflux.of:974
+          print("Rebuild failed. Waiting for fixes...");
           //! OF_LINE: omniflux.of:975
         }
         //! OF_LINE: omniflux.of:976
+        //! OF_LINE: omniflux.of:977
+        //! OF_LINE: omniflux.of:978
+        deps = await get_all_dependencies(abs_input, null);
+        //! OF_LINE: omniflux.of:979
+        mod_times = {};
+        //! OF_LINE: omniflux.of:980
+        for (let dep_path2 of deps) {
+          //! OF_LINE: omniflux.of:981
+          let stat3 = filestat(dep_path2);
+          //! OF_LINE: omniflux.of:982
+          if (stat3) {
+            //! OF_LINE: omniflux.of:983
+            mod_times[dep_path2] = stat3.modifiedat;
+            //! OF_LINE: omniflux.of:984
+          }
+          //! OF_LINE: omniflux.of:985
+        }
+        //! OF_LINE: omniflux.of:986
       }
-      //! OF_LINE: omniflux.of:977
+      //! OF_LINE: omniflux.of:987
     }
-    //! OF_LINE: omniflux.of:978
+    //! OF_LINE: omniflux.of:988
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:979
-//! OF_LINE: omniflux.of:980
-//! OF_LINE: omniflux.of:981
-//! OF_LINE: omniflux.of:982
-//! OF_LINE: omniflux.of:983
+//! OF_LINE: omniflux.of:989
+//! OF_LINE: omniflux.of:990
+//! OF_LINE: omniflux.of:991
+//! OF_LINE: omniflux.of:992
+//! OF_LINE: omniflux.of:993
 async function watch_loop_ai(input_file, compile_only, strict, cfg) {
   try {
-    //! OF_LINE: omniflux.of:984
-    let output_file = "";
-    //! OF_LINE: omniflux.of:985
-    //! OF_LINE: omniflux.of:986
-    let result = await build_once(input_file, compile_only, strict, cfg);
-    //! OF_LINE: omniflux.of:987
-    if (result.ok) {
-      //! OF_LINE: omniflux.of:988
-      output_file = result.output;
-      //! OF_LINE: omniflux.of:989
-      if (!compile_only) {
-        //! OF_LINE: omniflux.of:990
-        await restart_watch_process(output_file);
-        //! OF_LINE: omniflux.of:991
-      }
-      //! OF_LINE: omniflux.of:992
-    }
-    //! OF_LINE: omniflux.of:993
     //! OF_LINE: omniflux.of:994
-    print("Watching for changes... (Press Ctrl+C to stop)");
+    let output_file = "";
     //! OF_LINE: omniflux.of:995
     //! OF_LINE: omniflux.of:996
-    let abs_input = pathresolve(input_file);
+    let result = await build_once(input_file, compile_only, strict, cfg);
     //! OF_LINE: omniflux.of:997
-    let deps = await get_all_dependencies(abs_input, null);
-    //! OF_LINE: omniflux.of:998
-    //! OF_LINE: omniflux.of:999
-    let mod_times = {};
-    //! OF_LINE: omniflux.of:1000
-    for (let dep_path of deps) {
-      //! OF_LINE: omniflux.of:1001
-      let stat = filestat(dep_path);
+    if (result.ok) {
+      //! OF_LINE: omniflux.of:998
+      output_file = result.output;
+      //! OF_LINE: omniflux.of:999
+      if (!compile_only) {
+        //! OF_LINE: omniflux.of:1000
+        await restart_watch_process(output_file);
+        //! OF_LINE: omniflux.of:1001
+      }
       //! OF_LINE: omniflux.of:1002
-      if (stat) {
-        //! OF_LINE: omniflux.of:1003
-        mod_times[dep_path] = stat.modifiedat;
-        //! OF_LINE: omniflux.of:1004
-      }
-      //! OF_LINE: omniflux.of:1005
     }
+    //! OF_LINE: omniflux.of:1003
+    //! OF_LINE: omniflux.of:1004
+    print("Watching for changes... (Press Ctrl+C to stop)");
+    //! OF_LINE: omniflux.of:1005
     //! OF_LINE: omniflux.of:1006
+    let abs_input = pathresolve(input_file);
     //! OF_LINE: omniflux.of:1007
-    while (true) {
-      //! OF_LINE: omniflux.of:1008
-      await new Promise((resolve) => setTimeout(resolve, 1 * 1e3));
-      //! OF_LINE: omniflux.of:1009
-      //! OF_LINE: omniflux.of:1010
-      let changed = false;
+    let deps = await get_all_dependencies(abs_input, null);
+    //! OF_LINE: omniflux.of:1008
+    //! OF_LINE: omniflux.of:1009
+    let mod_times = {};
+    //! OF_LINE: omniflux.of:1010
+    for (let dep_path of deps) {
       //! OF_LINE: omniflux.of:1011
-      for (let dep_path of deps) {
-        //! OF_LINE: omniflux.of:1012
-        if (!fileexists(dep_path)) {
-          //! OF_LINE: omniflux.of:1013
-          changed = true;
-          //! OF_LINE: omniflux.of:1014
-          break;
-          //! OF_LINE: omniflux.of:1015
-        }
-        //! OF_LINE: omniflux.of:1016
-        let stat2 = filestat(dep_path);
-        //! OF_LINE: omniflux.of:1017
-        if (stat2 && mod_times[dep_path] && stat2.modifiedat > mod_times[dep_path]) {
-          //! OF_LINE: omniflux.of:1018
-          changed = true;
-          //! OF_LINE: omniflux.of:1019
-          break;
-          //! OF_LINE: omniflux.of:1020
-        }
-        //! OF_LINE: omniflux.of:1021
+      let stat = filestat(dep_path);
+      //! OF_LINE: omniflux.of:1012
+      if (stat) {
+        //! OF_LINE: omniflux.of:1013
+        mod_times[dep_path] = stat.modifiedat;
+        //! OF_LINE: omniflux.of:1014
       }
-      //! OF_LINE: omniflux.of:1022
-      //! OF_LINE: omniflux.of:1023
-      if (changed) {
-        //! OF_LINE: omniflux.of:1024
-        print("\nChange detected. Rebuilding...");
-        //! OF_LINE: omniflux.of:1025
-        let new_result = await build_once(input_file, compile_only, strict, cfg);
-        //! OF_LINE: omniflux.of:1026
-        if (new_result.ok) {
-          //! OF_LINE: omniflux.of:1027
-          output_file = new_result.output;
-          //! OF_LINE: omniflux.of:1028
-          if (!compile_only) {
-            //! OF_LINE: omniflux.of:1029
-            await restart_watch_process(output_file);
-            //! OF_LINE: omniflux.of:1030
-          }
-          //! OF_LINE: omniflux.of:1031
-        } else {
-          //! OF_LINE: omniflux.of:1032
-          print("Rebuild failed. Waiting for fixes...");
-          //! OF_LINE: omniflux.of:1033
-        }
-        //! OF_LINE: omniflux.of:1034
-        //! OF_LINE: omniflux.of:1035
-        deps = await get_all_dependencies(abs_input, null);
-        //! OF_LINE: omniflux.of:1036
-        mod_times = {};
-        //! OF_LINE: omniflux.of:1037
-        for (let dep_path2 of deps) {
-          //! OF_LINE: omniflux.of:1038
-          let stat3 = filestat(dep_path2);
-          //! OF_LINE: omniflux.of:1039
-          if (stat3) {
-            //! OF_LINE: omniflux.of:1040
-            mod_times[dep_path2] = stat3.modifiedat;
-            //! OF_LINE: omniflux.of:1041
-          }
-          //! OF_LINE: omniflux.of:1042
-        }
-        //! OF_LINE: omniflux.of:1043
-      }
-      //! OF_LINE: omniflux.of:1044
+      //! OF_LINE: omniflux.of:1015
     }
-    //! OF_LINE: omniflux.of:1045
+    //! OF_LINE: omniflux.of:1016
+    //! OF_LINE: omniflux.of:1017
+    while (true) {
+      //! OF_LINE: omniflux.of:1018
+      await new Promise((resolve) => setTimeout(resolve, 1 * 1e3));
+      //! OF_LINE: omniflux.of:1019
+      //! OF_LINE: omniflux.of:1020
+      let changed = false;
+      //! OF_LINE: omniflux.of:1021
+      for (let dep_path of deps) {
+        //! OF_LINE: omniflux.of:1022
+        if (!fileexists(dep_path)) {
+          //! OF_LINE: omniflux.of:1023
+          changed = true;
+          //! OF_LINE: omniflux.of:1024
+          break;
+          //! OF_LINE: omniflux.of:1025
+        }
+        //! OF_LINE: omniflux.of:1026
+        let stat2 = filestat(dep_path);
+        //! OF_LINE: omniflux.of:1027
+        if (stat2 && mod_times[dep_path] && stat2.modifiedat > mod_times[dep_path]) {
+          //! OF_LINE: omniflux.of:1028
+          changed = true;
+          //! OF_LINE: omniflux.of:1029
+          break;
+          //! OF_LINE: omniflux.of:1030
+        }
+        //! OF_LINE: omniflux.of:1031
+      }
+      //! OF_LINE: omniflux.of:1032
+      //! OF_LINE: omniflux.of:1033
+      if (changed) {
+        //! OF_LINE: omniflux.of:1034
+        print("\nChange detected. Rebuilding...");
+        //! OF_LINE: omniflux.of:1035
+        let new_result = await build_once(input_file, compile_only, strict, cfg);
+        //! OF_LINE: omniflux.of:1036
+        if (new_result.ok) {
+          //! OF_LINE: omniflux.of:1037
+          output_file = new_result.output;
+          //! OF_LINE: omniflux.of:1038
+          if (!compile_only) {
+            //! OF_LINE: omniflux.of:1039
+            await restart_watch_process(output_file);
+            //! OF_LINE: omniflux.of:1040
+          }
+          //! OF_LINE: omniflux.of:1041
+        } else {
+          //! OF_LINE: omniflux.of:1042
+          print("Rebuild failed. Waiting for fixes...");
+          //! OF_LINE: omniflux.of:1043
+        }
+        //! OF_LINE: omniflux.of:1044
+        //! OF_LINE: omniflux.of:1045
+        deps = await get_all_dependencies(abs_input, null);
+        //! OF_LINE: omniflux.of:1046
+        mod_times = {};
+        //! OF_LINE: omniflux.of:1047
+        for (let dep_path2 of deps) {
+          //! OF_LINE: omniflux.of:1048
+          let stat3 = filestat(dep_path2);
+          //! OF_LINE: omniflux.of:1049
+          if (stat3) {
+            //! OF_LINE: omniflux.of:1050
+            mod_times[dep_path2] = stat3.modifiedat;
+            //! OF_LINE: omniflux.of:1051
+          }
+          //! OF_LINE: omniflux.of:1052
+        }
+        //! OF_LINE: omniflux.of:1053
+      }
+      //! OF_LINE: omniflux.of:1054
+    }
+    //! OF_LINE: omniflux.of:1055
   } catch (err) {
     throw err;
   }
 }
-//! OF_LINE: omniflux.of:1046
-//! OF_LINE: omniflux.of:1047
-//! OF_LINE: omniflux.of:1048
-//! OF_LINE: omniflux.of:1049
-//! OF_LINE: omniflux.of:1050
+//! OF_LINE: omniflux.of:1056
+//! OF_LINE: omniflux.of:1057
+//! OF_LINE: omniflux.of:1058
+//! OF_LINE: omniflux.of:1059
+//! OF_LINE: omniflux.of:1060
 async function __on_start_1() {
-  //! OF_LINE: omniflux.of:1051
+  //! OF_LINE: omniflux.of:1061
   let cli = await parse_args(args);
-  //! OF_LINE: omniflux.of:1052
-  //! OF_LINE: omniflux.of:1053
-  if (cli.help) {
-    //! OF_LINE: omniflux.of:1054
-    await print_usage();
-    //! OF_LINE: omniflux.of:1055
-    exit(0);
-    //! OF_LINE: omniflux.of:1056
-  }
-  //! OF_LINE: omniflux.of:1057
-  //! OF_LINE: omniflux.of:1058
-  if (cli.version) {
-    //! OF_LINE: omniflux.of:1059
-    print("OmniFlux version " + global.vars.VERSION);
-    //! OF_LINE: omniflux.of:1060
-    exit(0);
-    //! OF_LINE: omniflux.of:1061
-  }
   //! OF_LINE: omniflux.of:1062
   //! OF_LINE: omniflux.of:1063
-  if (cli.setup) {
+  if (cli.help) {
     //! OF_LINE: omniflux.of:1064
-    await run_wizard();
+    await print_usage();
     //! OF_LINE: omniflux.of:1065
     exit(0);
     //! OF_LINE: omniflux.of:1066
   }
   //! OF_LINE: omniflux.of:1067
   //! OF_LINE: omniflux.of:1068
-  //! OF_LINE: omniflux.of:1069
-  let cfg = null;
-  //! OF_LINE: omniflux.of:1070
-  if (!await config_exists()) {
+  if (cli.version) {
+    //! OF_LINE: omniflux.of:1069
+    print("OmniFlux version " + global.vars.VERSION);
+    //! OF_LINE: omniflux.of:1070
+    exit(0);
     //! OF_LINE: omniflux.of:1071
-    if (cli.strict) {
-      //! OF_LINE: omniflux.of:1072
-      cfg = { api_key: "" };
-      //! OF_LINE: omniflux.of:1073
-    } else {
-      //! OF_LINE: omniflux.of:1074
-      cfg = await run_wizard();
-      //! OF_LINE: omniflux.of:1075
-    }
-    //! OF_LINE: omniflux.of:1076
-  } else {
-    //! OF_LINE: omniflux.of:1077
-    cfg = await config_load();
-    //! OF_LINE: omniflux.of:1078
   }
+  //! OF_LINE: omniflux.of:1072
+  //! OF_LINE: omniflux.of:1073
+  if (cli.setup) {
+    //! OF_LINE: omniflux.of:1074
+    await run_wizard();
+    //! OF_LINE: omniflux.of:1075
+    exit(0);
+    //! OF_LINE: omniflux.of:1076
+  }
+  //! OF_LINE: omniflux.of:1077
+  //! OF_LINE: omniflux.of:1078
   //! OF_LINE: omniflux.of:1079
+  let cfg = await config_load();
   //! OF_LINE: omniflux.of:1080
   cfg.verbose = cli.verbose;
   //! OF_LINE: omniflux.of:1081

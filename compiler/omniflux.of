@@ -191,6 +191,16 @@ define task send_ai_request(cfg, messages) {
     }
 
     if api_key == "" {
+        var wizard_cfg = run_wizard()
+        if wizard_cfg != null && wizard_cfg.api_key != null && wizard_cfg.api_key != "" {
+            api_key = wizard_cfg.api_key
+            if cfg != null {
+                cfg.api_key = api_key
+            }
+        }
+    }
+
+    if api_key == "" {
         print("\x1b[1;31m[OmniFlux AI Error]: API Key is missing or empty. Please run 'omniflux --setup' or set OMNIFLUX_API_KEY.\x1b[0m")
         return null
     }
@@ -1066,18 +1076,8 @@ on start {
         exit(0)
     }
 
-    // Load or create config
-    var cfg = null
-    if !config_exists() {
-        if cli.strict {
-            cfg = { api_key: "" }
-        } else {
-            cfg = run_wizard()
-        }
-    } else {
-        cfg = config_load()
-    }
-
+    // Load config lazily (do not prompt for API key unless AI is actually needed)
+    var cfg = config_load()
     cfg.verbose = cli.verbose
 
     // No input file → interactive chat mode
