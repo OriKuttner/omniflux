@@ -428,6 +428,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         arraypush(out, "        " + err_var + ".file = _err_info.file;")
         arraypush(out, "        " + err_var + ".line = _err_info.line;")
         arraypush(out, "    }")
+        arraypush(out, "    console.error('[OmniFlux Uncaught Error] ' + (" + err_var + " && " + err_var + ".message ? " + err_var + ".message : " + err_var + ") + ' (at ' + (" + err_var + " && " + err_var + ".file ? " + err_var + ".file : 'unknown') + ':' + (" + err_var + " && " + err_var + ".line ? " + err_var + ".line : '?') + ')');")
         return out
     }
     var on_req_m = match(line, "/^on\\s+request\\s*\\(([^)]*)\\)\\s*\\{/i")
@@ -650,6 +651,7 @@ define task transpile_line_core(raw_line, filename, user_tasks, line_num, state)
         arraypush(out, "        " + err_var + ".file = _err_info.file;")
         arraypush(out, "        " + err_var + ".line = _err_info.line;")
         arraypush(out, "    }")
+        arraypush(out, "    console.error('[OmniFlux Runtime Error] ' + (typeof req !== 'undefined' ? (req.method + ' ' + (req.originalUrl || req.url) + ' - ') : '') + (" + err_var + " && " + err_var + ".message ? " + err_var + ".message : " + err_var + ") + ' (at ' + (" + err_var + " && " + err_var + ".file ? " + err_var + ".file : 'unknown') + ':' + (" + err_var + " && " + err_var + ".line ? " + err_var + ".line : '?') + ')');")
         return out
     }
 
