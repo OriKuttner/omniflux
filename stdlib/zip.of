@@ -1,0 +1,382 @@
+# stdlib/zip.of - OmniFlux Native ZIP Archive Standard Library
+# Pure Node.js implementation (fs, path, zlib) with zero external dependencies.
+
+# --- Reading & Inspecting ---
+
+define task open_zip(file_path) {
+    @{
+        const fs = require('fs');
+        const zlib = require('zlib');
+        if (!file_path) return null;
+        try {
+            const p = String(file_path);
+            if (!fs.existsSync(p)) return null;
+            const buf = fs.readFileSync(p);
+            if (buf.length < 22) return null;
+
+            // Find End of Central Directory (EOCD) signature: 0x06054b50
+            let eocdOffset = -1;
+            const minOffset = Math.max(0, buf.length - 65557);
+            for (let i = buf.length - 22; i >= minOffset; i--) {
+                if (buf.readUInt32LE(i) === 0x06054b50) {
+                    eocdOffset = i;
+                    break;
+                }
+            }
+            if (eocdOffset === -1) return null;
+
+            const totalEntries = buf.readUInt16LE(eocdOffset + 10);
+            const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+
+            const entries = new Map();
+            const entryList = [];
+            let offset = cdOffset;
+
+            for (let i = 0; i < totalEntries; i++) {
+                if (offset + 46 > buf.length) break;
+                if (buf.readUInt32LE(offset) !== 0x02014b50) break;
+
+                const method = buf.readUInt16LE(offset + 10);
+                const crc32 = buf.readUInt32LE(offset + 16);
+                const compressedSize = buf.readUInt32LE(offset + 20);
+                const uncompressedSize = buf.readUInt32LE(offset + 24);
+                const fileNameLen = buf.readUInt16LE(offset + 28);
+                const extraLen = buf.readUInt16LE(offset + 30);
+                const commentLen = buf.readUInt16LE(offset + 32);
+                const localHeaderOffset = buf.readUInt32LE(offset + 42);
+
+                const name = buf.toString('utf8', offset + 46, offset + 46 + fileNameLen);
+                const entry = {
+                    name,
+                    method,
+                    crc32,
+                    compressedSize,
+                    uncompressedSize,
+                    localHeaderOffset
+                };
+                entries.set(name, entry);
+                entryList.push(name);
+
+                offset += 46 + fileNameLen + extraLen + commentLen;
+            }
+
+            return {
+                _isZipHandle: true,
+                mode: 'read',
+                path: p,
+                buf,
+                entries,
+                entryList,
+                closed: false,
+                readEntryBuffer(name) {
+                    if (this.closed) return null;
+                    const entry = this.entries.get(String(name));
+                    if (!entry) return null;
+                    const lhOff = entry.localHeaderOffset;
+                    if (lhOff + 30 > this.buf.length) return null;
+                    if (this.buf.readUInt32LE(lhOff) !== 0x04034b50) return null;
+                    const lhNameLen = this.buf.readUInt16LE(lhOff + 26);
+                    const lhExtraLen = this.buf.readUInt16LE(lhOff + 28);
+                    const dataStart = lhOff + 30 + lhNameLen + lhExtraLen;
+                    const dataEnd = dataStart + entry.compressedSize;
+                    if (dataEnd > this.buf.length) return null;
+                    const compressed = this.buf.subarray(dataStart, dataEnd);
+                    if (entry.method === 0) {
+                        return Buffer.from(compressed);
+                    } else if (entry.method === 8) {
+                        return zlib.inflateRawSync(compressed);
+                    }
+                    return null;
+                }
+            };
+        } catch (e) {
+            return null;
+        }
+    @}
+}
+
+define task close_zip(zip) {
+    @{
+        const fs = require('fs');
+        const path = require('path');
+        if (!zip || !zip._isZipHandle || zip.closed) return false;
+        try {
+            if (zip.mode === 'write') {
+                const dir = path.dirname(zip.path);
+                if (dir && !fs.existsSync(dir)) {
+                    fs.mkdirSync(dir, { recursive: true });
+                }
+
+                const localChunks = [];
+                const cdChunks = [];
+                let offset = 0;
+
+                for (const item of zip.entries) {
+                    const nameBuf = Buffer.from(item.name, 'utf8');
+                    const dataBuf = item.compressed;
+
+                    // Local File Header (30 bytes + name)
+                    const lh = Buffer.alloc(30);
+                    lh.writeUInt32LE(0x04034b50, 0); // signature
+                    lh.writeUInt16LE(20, 4);         // version needed
+                    lh.writeUInt16LE(0x0800, 6);     // UTF-8 flag
+                    lh.writeUInt16LE(item.method, 8);
+                    lh.writeUInt16LE(0, 10);         // mod time
+                    lh.writeUInt16LE(0, 12);         // mod date
+                    lh.writeUInt32LE(item.crc32 >>> 0, 14);
+                    lh.writeUInt32LE(dataBuf.length, 18);
+                    lh.writeUInt32LE(item.uncompressedSize, 22);
+                    lh.writeUInt16LE(nameBuf.length, 26);
+                    lh.writeUInt16LE(0, 28);         // extra len
+
+                    localChunks.push(lh, nameBuf, dataBuf);
+
+                    // Central Directory Header (46 bytes + name)
+                    const cd = Buffer.alloc(46);
+                    cd.writeUInt32LE(0x02014b50, 0); // signature
+                    cd.writeUInt16LE(20, 4);         // version made by
+                    cd.writeUInt16LE(20, 6);         // version needed
+                    cd.writeUInt16LE(0x0800, 8);     // UTF-8 flag
+                    cd.writeUInt16LE(item.method, 10);
+                    cd.writeUInt16LE(0, 12);         // mod time
+                    cd.writeUInt16LE(0, 14);         // mod date
+                    cd.writeUInt32LE(item.crc32 >>> 0, 16);
+                    cd.writeUInt32LE(dataBuf.length, 20);
+                    cd.writeUInt32LE(item.uncompressedSize, 24);
+                    cd.writeUInt16LE(nameBuf.length, 28);
+                    cd.writeUInt16LE(0, 30);         // extra len
+                    cd.writeUInt16LE(0, 32);         // comment len
+                    cd.writeUInt16LE(0, 34);         // disk number
+                    cd.writeUInt16LE(0, 36);         // internal attrs
+                    cd.writeUInt32LE(0, 38);         // external attrs
+                    cd.writeUInt32LE(offset, 42);    // local header offset
+
+                    cdChunks.push(cd, nameBuf);
+                    offset += 30 + nameBuf.length + dataBuf.length;
+                }
+
+                const cdBuf = Buffer.concat(cdChunks);
+                const eocd = Buffer.alloc(22);
+                eocd.writeUInt32LE(0x06054b50, 0);
+                eocd.writeUInt16LE(0, 4);
+                eocd.writeUInt16LE(0, 6);
+                eocd.writeUInt16LE(zip.entries.length, 8);
+                eocd.writeUInt16LE(zip.entries.length, 10);
+                eocd.writeUInt32LE(cdBuf.length, 12);
+                eocd.writeUInt32LE(offset, 16);
+                eocd.writeUInt16LE(0, 20);
+
+                const finalBuf = Buffer.concat([...localChunks, cdBuf, eocd]);
+                fs.writeFileSync(zip.path, finalBuf);
+                zip.entries = [];
+            } else {
+                zip.buf = null;
+                if (zip.entries) zip.entries.clear();
+            }
+            zip.closed = true;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    @}
+}
+
+define task zip_list(zip) {
+    @{
+        if (!zip || !zip._isZipHandle || zip.closed) return [];
+        if (zip.mode === 'read') {
+            return [...zip.entryList];
+        }
+        return zip.entries.map(e => e.name);
+    @}
+}
+
+define task zip_has_entry(zip, name) {
+    @{
+        if (!zip || !zip._isZipHandle || zip.closed || name === null || name === undefined) return false;
+        const target = String(name);
+        if (zip.mode === 'read') {
+            return zip.entries.has(target);
+        }
+        return zip.entries.some(e => e.name === target);
+    @}
+}
+
+define task zip_entry_size(zip, name) {
+    @{
+        if (!zip || !zip._isZipHandle || zip.closed || name === null || name === undefined) return -1;
+        const target = String(name);
+        if (zip.mode === 'read') {
+            const entry = zip.entries.get(target);
+            return entry ? entry.uncompressedSize : -1;
+        }
+        const entry = zip.entries.find(e => e.name === target);
+        return entry ? entry.uncompressedSize : -1;
+    @}
+}
+
+define task zip_read_text(zip, name) {
+    @{
+        if (!zip || !zip._isZipHandle || zip.closed || zip.mode !== 'read') return null;
+        try {
+            const buf = zip.readEntryBuffer(name);
+            if (!buf) return null;
+            return buf.toString('utf8');
+        } catch (e) {
+            return null;
+        }
+    @}
+}
+
+define task zip_read_bytes(zip, name) {
+    @{
+        if (!zip || !zip._isZipHandle || zip.closed || zip.mode !== 'read') return null;
+        try {
+            return zip.readEntryBuffer(name);
+        } catch (e) {
+            return null;
+        }
+    @}
+}
+
+define task zip_extract_file(zip, name, dest_path) {
+    @{
+        const fs = require('fs');
+        const path = require('path');
+        if (!zip || !zip._isZipHandle || zip.closed || zip.mode !== 'read') return false;
+        if (!name || !dest_path) return false;
+        try {
+            const buf = zip.readEntryBuffer(name);
+            if (!buf) return false;
+            const outPath = String(dest_path);
+            const dir = path.dirname(outPath);
+            if (dir && !fs.existsSync(dir)) {
+                fs.mkdirSync(dir, { recursive: true });
+            }
+            fs.writeFileSync(outPath, buf);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    @}
+}
+
+define task zip_extract(zip, dest_dir) {
+    @{
+        const fs = require('fs');
+        const path = require('path');
+        if (!zip || !zip._isZipHandle || zip.closed || zip.mode !== 'read') return false;
+        if (!dest_dir) return false;
+        try {
+            const baseDir = path.resolve(String(dest_dir));
+            if (!fs.existsSync(baseDir)) {
+                fs.mkdirSync(baseDir, { recursive: true });
+            }
+            for (const name of zip.entryList) {
+                const targetPath = path.resolve(baseDir, name);
+                // Prevent Zip Slip path traversal
+                if (!targetPath.startsWith(baseDir + path.sep) && targetPath !== baseDir) {
+                    continue;
+                }
+                if (name.endsWith('/')) {
+                    if (!fs.existsSync(targetPath)) {
+                        fs.mkdirSync(targetPath, { recursive: true });
+                    }
+                    continue;
+                }
+                const buf = zip.readEntryBuffer(name);
+                if (buf !== null) {
+                    const dir = path.dirname(targetPath);
+                    if (!fs.existsSync(dir)) {
+                        fs.mkdirSync(dir, { recursive: true });
+                    }
+                    fs.writeFileSync(targetPath, buf);
+                }
+            }
+            return true;
+        } catch (e) {
+            return false;
+        }
+    @}
+}
+
+# --- Creating & Writing ---
+
+define task create_zip(file_path) {
+    @{
+        if (!file_path) return null;
+        return {
+            _isZipHandle: true,
+            mode: 'write',
+            path: String(file_path),
+            entries: [],
+            closed: false
+        };
+    @}
+}
+
+define task zip_add_bytes(zip, entry_name, bytes) {
+    @{
+        const zlib = require('zlib');
+        if (!zip || !zip._isZipHandle || zip.closed || zip.mode !== 'write') return false;
+        if (!entry_name || bytes === null || bytes === undefined) return false;
+        try {
+            const raw = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
+            if (!global.__of_crc32_table) {
+                const table = new Uint32Array(256);
+                for (let i = 0; i < 256; i++) {
+                    let c = i;
+                    for (let j = 0; j < 8; j++) {
+                        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+                    }
+                    table[i] = c >>> 0;
+                }
+                global.__of_crc32_table = table;
+            }
+            let crc = 0xffffffff;
+            const table = global.__of_crc32_table;
+            for (let i = 0; i < raw.length; i++) {
+                crc = table[(crc ^ raw[i]) & 0xff] ^ (crc >>> 8);
+            }
+            crc = (crc ^ 0xffffffff) >>> 0;
+
+            const compressed = zlib.deflateRawSync(raw);
+            const useStore = compressed.length >= raw.length;
+            zip.entries.push({
+                name: String(entry_name).replace(/^\/+/, ''),
+                method: useStore ? 0 : 8,
+                crc32: crc,
+                compressed: useStore ? raw : compressed,
+                uncompressedSize: raw.length
+            });
+            return true;
+        } catch (e) {
+            return false;
+        }
+    @}
+}
+
+define task zip_add_text(zip, entry_name, text) {
+    @{
+        if (text === null || text === undefined) return false;
+        const buf = Buffer.from(String(text), 'utf8');
+        return zip_add_bytes(zip, entry_name, buf);
+    @}
+}
+
+define task zip_add_file(zip, file_path, entry_name) {
+    @{
+        const fs = require('fs');
+        const path = require('path');
+        if (!file_path) return false;
+        try {
+            const p = String(file_path);
+            if (!fs.existsSync(p)) return false;
+            const buf = fs.readFileSync(p);
+            const name = entry_name ? String(entry_name) : path.basename(p);
+            return zip_add_bytes(zip, name, buf);
+        } catch (e) {
+            return false;
+        }
+    @}
+}

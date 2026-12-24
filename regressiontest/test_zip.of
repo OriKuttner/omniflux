@@ -1,0 +1,76 @@
+include "stdlib/zip.of"
+
+on start {
+    var zip_path = "/tmp/omniflux_test_zip.zip"
+    var extract_dir = "/tmp/omniflux_test_zip_out"
+    var single_out = "/tmp/omniflux_test_zip_single.txt"
+
+    var w = create_zip(zip_path)
+    if w == null {
+        print("create_zip failed")
+        exit(1)
+    }
+
+    zip_add_text(w, "hello.txt", "Hello OmniFlux!")
+    @{
+        zip_add_bytes(w, "bin/data.bin", Buffer.from([0x00, 0x01, 0x02, 0xFF, 0xFE]));
+    @}
+    close_zip(w)
+
+    var r = open_zip(zip_path)
+    if r == null {
+        print("open_zip failed")
+        exit(1)
+    }
+
+    var list = zip_list(r)
+    if len(list) != 2 {
+        print("Expected 2 entries, got: " + len(list))
+        exit(1)
+    }
+
+    if !zip_has_entry(r, "hello.txt") || zip_has_entry(r, "missing.txt") {
+        print("zip_has_entry check failed")
+        exit(1)
+    }
+
+    if zip_entry_size(r, "hello.txt") != 15 || zip_entry_size(r, "missing.txt") != -1 {
+        print("zip_entry_size check failed")
+        exit(1)
+    }
+
+    var txt = zip_read_text(r, "hello.txt")
+    if txt != "Hello OmniFlux!" {
+        print("zip_read_text failed, got: " + txt)
+        exit(1)
+    }
+
+    @{
+        const bytes = zip_read_bytes(r, "bin/data.bin");
+        if (!bytes || bytes.length !== 5 || bytes[0] !== 0x00 || bytes[4] !== 0xFE) {
+            console.log("zip_read_bytes failed");
+            process.exit(1);
+        }
+    @}
+
+    if !zip_extract_file(r, "hello.txt", single_out) {
+        print("zip_extract_file failed")
+        exit(1)
+    }
+
+    if !zip_extract(r, extract_dir) {
+        print("zip_extract failed")
+        exit(1)
+    }
+
+    close_zip(r)
+
+    @{
+        const fs = require('fs');
+        if (fs.existsSync(zip_path)) fs.unlinkSync(zip_path);
+        if (fs.existsSync(single_out)) fs.unlinkSync(single_out);
+        if (fs.existsSync(extract_dir)) fs.rmSync(extract_dir, { recursive: true, force: true });
+    @}
+
+    print("ZIP tests passed!")
+}
