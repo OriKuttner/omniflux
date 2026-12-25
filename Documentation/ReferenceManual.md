@@ -1178,6 +1178,50 @@ on start {
 }
 ```
 
+### 7.8 ZIP Archive Library (`stdlib/zip.of`)
+Provides native, zero-dependency tasks for reading, inspecting, extracting, and creating ZIP archives (supporting both UTF-8 text and raw binary buffers):
+
+**Reading & Inspecting:**
+* `open_zip(path)`: Opens a ZIP archive for reading and returns a zip handle, or `null` on failure.
+* `close_zip(zip)`: Closes an open ZIP handle (and finalizes/writes the archive when opened for writing).
+* `zip_list(zip)`: Returns an array of all entry names/paths in the archive.
+* `zip_has_entry(zip, name)`: Returns `true` if `name` exists in the archive, `false` otherwise.
+* `zip_entry_size(zip, name)`: Returns the uncompressed size in bytes of `name`, or `-1` if missing.
+* `zip_read_text(zip, name)`: Reads an entry as a UTF-8 string, or `null` if missing.
+* `zip_read_bytes(zip, name)`: Reads an entry as a raw binary `Buffer` (for `.mp3`, `.jpg`, `.pdf`, etc.), or `null` if missing.
+* `zip_extract(zip, dest_dir)`: Extracts all entries to `dest_dir` (with built-in Zip Slip protection).
+* `zip_extract_file(zip, name, dest_path)`: Extracts a single entry to `dest_path`.
+
+**Creating & Writing:**
+* `create_zip(path)`: Creates/opens a ZIP archive for writing and returns a zip handle.
+* `zip_add_file(zip, file_path, entry_name)`: Adds a file from disk into the archive under `entry_name`.
+* `zip_add_text(zip, entry_name, text)`: Adds a UTF-8 text entry to the archive.
+* `zip_add_bytes(zip, entry_name, bytes)`: Adds a raw binary `Buffer` entry to the archive.
+
+```omniflux
+include "stdlib/zip.of"
+
+on start {
+    # Create a ZIP archive
+    var w = create_zip("archive.zip")
+    zip_add_text(w, "hello.txt", "Hello OmniFlux!")
+    zip_add_file(w, "cover.jpg", "images/cover.jpg")
+    close_zip(w)
+
+    # Read and inspect a ZIP archive
+    var r = open_zip("archive.zip")
+    if r != null {
+        var entries = zip_list(r)
+        print("Entries:", entries)
+        if zip_has_entry(r, "hello.txt") {
+            print(zip_read_text(r, "hello.txt"))
+        }
+        zip_extract(r, "output_dir")
+        close_zip(r)
+    }
+}
+```
+
 ## 8. Using NPM Packages 📦
 
 OmniFlux runs on top of the Node.js runtime and utilizes `esbuild` for its compilation and bundling steps. This makes it incredibly easy to use any package from the npm registry directly in your OmniFlux code!
