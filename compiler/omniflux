@@ -5950,7 +5950,7 @@ require_runtime();
 //! OF_LINE: omniflux.of:13
 //! OF_LINE: omniflux.of:14
 //! OF_LINE: omniflux.of:15
-global.vars.VERSION = "1.1.9";
+global.vars.VERSION = "1.2.10";
 //! OF_LINE: omniflux.of:16
 //! OF_LINE: omniflux.of:17
 require_bundler();

@@ -1,0 +1,62 @@
+# node.of - OmniFlux Generic Node.js Module Bridge
+
+# Load a Node.js module by name (e.g. "ioredis", "http", "crypto")
+define task node_use(module_name) {
+    @{
+        const mod = require(module_name);
+        return mod && mod.__esModule && mod.default ? mod.default : mod;
+    @}
+}
+
+# Create a new instance of a class/constructor (replaces `new Target(...args)`)
+define task node_new(target, args = []) {
+    @{
+        const argList = Array.isArray(args) ? args : [args];
+        return new target(...argList);
+    @}
+}
+
+# Call a method on a module or instance procedurally (automatically awaits Promises)
+define task node_call(target, method_name, args = []) {
+    @{
+        if (!target || typeof target[method_name] !== 'function') {
+            throw new Error("node_call: method '" + method_name + "' not found on target");
+        }
+        const argList = Array.isArray(args) ? args : [args];
+        return await target[method_name](...argList);
+    @}
+}
+
+# Subscribe to an event on an EventEmitter using an OmniFlux task
+define task node_on(target, event_name, task_fn) {
+    @{
+        if (!target || typeof target.on !== 'function') {
+            throw new Error("node_on: target does not support .on()");
+        }
+        target.on(event_name, (...args) => {
+            const fn = typeof task_fn === 'function' ? task_fn : globalThis[task_fn];
+            if (typeof fn !== 'function') {
+                throw new Error("node_on: task '" + task_fn + "' is not a function");
+            }
+            return fn(...args);
+        });
+        return target;
+    @}
+}
+
+# Read a property from a Node.js object
+define task node_get(target, prop) {
+    @{
+        return target != null ? target[prop] : undefined;
+    @}
+}
+
+# Set a property on a Node.js object
+define task node_set(target, prop, value) {
+    @{
+        if (target != null) {
+            target[prop] = value;
+        }
+        return value;
+    @}
+}
