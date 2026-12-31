@@ -1,0 +1,11 @@
+# GitHub Linguist language definition for OmniFlux
+# For upstream inclusion in https://github.com/github-linguist/linguist (lib/linguist/languages.yml)
+# TextMate Grammar reference: editors/vscode/syntaxes/omniflux.tmLanguage.json (scope: source.omniflux)
+
+OmniFlux:
+  type: programming
+  color: "#2b7489"
+  extensions:
+    - ".of"
+  tm_scope: source.omniflux
+  ace_mode: text
